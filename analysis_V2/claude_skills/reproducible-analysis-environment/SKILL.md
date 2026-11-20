@@ -18,7 +18,7 @@ Repo copy: `<project>/scripts/IPF_integration/analysis_V2/claude_skills/reproduc
 | runtime | **apptainer/singularity image `r450.python310.ubuntu.22.04`**: R 4.5.0 (built from source, `R_HOME=/usr/local/lib/R`), Python 3.10, Jupyter, Quarto 1.7.31, renv, Miniconda in `/opt/conda`, code-server |
 | definition file | https://github.com/decusInLabore/singularityInstance/blob/main/definition_files/r450.python310.ubuntu.22.04.def (copy in `reference/`) |
 | image | Crick nemo: `/flask/apps/containers/all-singularity-images/r450.python310.ubuntu.22.04.v3.sif`; outside the Crick: `docker://boeings/r450.python310.ubuntu.22.04` (tags `2026.11` = `latest`, `2026.02`), pulled **into `envs/`** |
-| R packages | **renv**, one **`renv.lock` per analysis module folder**; the renv cache is set globally in the container |
+| R packages | **renv**, one **`renv.lock` in each sub-analysis (module) folder**, never one global lock file; only the renv *cache* is global (set in the container) |
 | python packages | **venv inside the container** (`$PROJECT_VENV`, python 3.10), registered as the Jupyter kernel; recorded as `envs/venv.lock` |
 | unusual dependencies | **conda inside the container** (`/opt/conda`); documented in `envs/` |
 | report | **Quarto book (R + python)**: an editable draft rendered to `html_local/` inside the container |
@@ -38,7 +38,8 @@ The project is set up when `<project>/envs/environment.json` exists. If it does 
 3. Write `envs/environment.json`:
    `{"container_choice": "default|other|built", "image": "...", "def": "...", "docker": "...", "venv_name": "...", "date": "...", "user": "..."}`.
    **Never offer the container choice again** once this file exists. Change it only when the user asks.
-4. Inside the container: `bash scripts/create_venv.sh` (venv + Jupyter kernel), then `bash scripts/document_env.sh <project>`.
+4. Inside the container: `bash scripts/create_venv.sh` (venv + Jupyter kernel), `bash scripts/setup_nbstripout.sh
+   <project>/scripts/<repo>` (once per clone), then `bash scripts/document_env.sh <project>`.
 
 ## 3. Notebooks
 
@@ -57,6 +58,13 @@ The project is set up when `<project>/envs/environment.json` exists. If it does 
 - End every notebook with `pip freeze` and `sessionInfo()` / `renv::status()` cells.
 - One notebook (or a short series) per analysis module: `<project>/scripts/<repo>/<analyses>/<nn>_<module>/`.
 
+## 3a. Notebooks in git: nbstripout
+
+Notebooks are committed **without outputs**. `scripts/setup_nbstripout.sh <repo>` (inside the container, venv active)
+adds `*.ipynb filter=nbstripout` / `*.ipynb diff=ipynb` to the repo's `.gitattributes` (commit it), installs the filter in
+this clone's `.git/config` and marks it required. Every co-worker runs it once in their own clone; check with
+`python -m nbstripout --status`. Never bypass the filter. Figures and results live in `html_local/`, not in the notebook.
+
 ## 4. R packages: renv per analysis module
 
 - Inside the container, in the module folder: `Rscript <skill>/scripts/renv_init_module.R pkg1 bioc_pkg user/ghrepo`
@@ -68,7 +76,10 @@ The project is set up when `<project>/envs/environment.json` exists. If it does 
 ## 5. Python packages: venv in the container
 
 - `apptainer exec --bind /nemo,/camp,/flask $CONTAINER_IMG bash <skill>/scripts/create_venv.sh` creates `$PROJECT_VENV`
-  with the container's python 3.10 and the Jupyter/rpy2 base set, and registers the kernel with `R_HOME` set.
+  with the container's python 3.10 and the Jupyter/rpy2/nbstripout base set. It registers a **Jupyter kernel whose
+  environment already points to the container's R**: `R_HOME=/usr/local/lib/R`,
+  `LD_LIBRARY_PATH=/usr/local/lib/R/lib:/.singularity.d/libs`. rpy2 then finds R 4.5.0 from the start, and the notebook's
+  start-up cell becomes a safety net (it prints whether the kernel set these variables).
 - Install project packages with `$PROJECT_VENV/bin/pip install ...`. Refresh `envs/venv.lock` (`document_env.sh`)
   after every change and at the end of the analysis.
 - Packages pip cannot provide: conda in the container (`/opt/conda`). Record what was installed in `envs/`.
@@ -87,8 +98,10 @@ is a **draft** for the user to edit by hand in the container. Keep the text shor
 `bash <skill>/scripts/document_env.sh <project>` (inside the container, env file sourced) writes:
 - `r450.python310.ubuntu.22.04.def`: downloaded from GitHub, or the skill copy as fallback (**minimum record**);
 - `venv.lock`: `pip freeze` of `$PROJECT_VENV` (**minimum record**);
-- `container_info.txt` and `ENVIRONMENT.md`: image path, size, sha256 (for images in `envs/`), Docker Hub URI, Crick path,
-  OS, R, python, renv cache, date;
+- `container_info.txt` and `ENVIRONMENT.md`: image path, size, Docker Hub URI, Crick path, OS, R, python, renv cache, date;
+- `container_fingerprint.txt`: **sha256 of the `.sif`** (cached in `envs/.sif_sha256_cache`, recomputed only when the
+  image changes) and the **Docker Hub digest** of the tag, with the pinned pull command `apptainer pull
+  docker://boeings/r450.python310.ubuntu.22.04@sha256:...` (`scripts/image_fingerprint.sh`; tag via `DOCKER_TAG`, default `2026.11`);
 - `R_sessionInfo.txt`, `quarto_version.txt`, `conda_envs.txt` (if conda is used), `renv_locks.txt` (all module lock files).
 When the image came from Docker Hub, the `.sif` itself (plus `.sha256`) is kept in `envs/` (`get_container.sh`).
 Run it at set-up, after package changes, and at the end of the analysis.
@@ -107,17 +120,22 @@ development and checks.
 |---|---|---|
 | `get_container.sh <project> [tag]` | host | Crick image if readable, else `apptainer pull` from Docker Hub into `envs/` (+ sha256) |
 | `env.example.sh` | copy to `envs/env.$USER.sh`, `source` | `CONTAINER_IMG`, `PROJECT_VENV`, renv overrides, bind paths; activates the venv inside the container |
-| `create_venv.sh` | container | venv + Jupyter kernel |
+| `create_venv.sh` | container | venv + Jupyter kernel with container R paths |
+| `setup_nbstripout.sh <repo>` | container, once per clone | notebooks committed without outputs |
+| `image_fingerprint.sh <sif> <envs> [tag]` | host or container | sif sha256 + Docker Hub digest |
 | `renv_init_module.R [pkgs]` | container, module folder | renv project + `renv.lock` |
 | `document_env.sh <project>` | container | environment record in `envs/` |
 | `run_jupyter.sh <project> [port]` | host | Jupyter Lab in the container with the project bound |
+
+HPC/Slurm job submission is not part of this sub-skill; it is handled where the sub-skills are combined into the project skill.
 
 ## 10. Checklist
 
 - [ ] `envs/environment.json` present (container choice asked once).
 - [ ] `envs/env.$USER.sh` sourced; no per-user paths in code.
 - [ ] Notebook from the template; venv check and rpy2 start-up cells unchanged; ends with pip freeze + sessionInfo.
-- [ ] `renv.lock` in every analysis module folder; committed.
+- [ ] `renv.lock` in every sub-analysis folder; committed.
+- [ ] nbstripout active in the repo clone; `.gitattributes` committed; notebooks without outputs.
 - [ ] `envs/venv.lock` and `envs/r450.python310.ubuntu.22.04.def` present and current (`document_env.sh`).
-- [ ] Docker Hub image (if used) stored in `envs/` with its `.sha256`.
+- [ ] `envs/container_fingerprint.txt` present (sif sha256 + Docker digest); Docker Hub image (if used) stored in `envs/`.
 - [ ] Quarto book draft renders inside the container.

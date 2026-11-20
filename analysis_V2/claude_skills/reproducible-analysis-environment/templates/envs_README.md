@@ -8,6 +8,7 @@ Written by the skill `reproducible-analysis-environment` (`document_env.sh` rege
 | `r450.python310.ubuntu.22.04.def` | apptainer definition (R 4.5.0, Python 3.10, Ubuntu 22.04, Quarto, Jupyter, renv, conda) |
 | `venv.lock` | `pip freeze` of the project venv |
 | `container_info.txt`, `ENVIRONMENT.md` | image, versions, renv cache, date |
+| `container_fingerprint.txt` | sif sha256 + Docker Hub digest and pinned pull command |
 | `R_sessionInfo.txt`, `quarto_version.txt`, `renv_locks.txt` | R session, Quarto version, renv.lock files of all modules |
 | `env.example.sh` / `env.<user>.sh` | per-user paths (container, venv, renv) - source before work |
 | `*.sif` (+ `.sha256`) | container image, only when pulled from Docker Hub |

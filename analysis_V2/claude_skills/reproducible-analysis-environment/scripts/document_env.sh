@@ -29,7 +29,6 @@ IMG=${APPTAINER_CONTAINER:-${SINGULARITY_CONTAINER:-${CONTAINER_IMG:-unknown}}}
 {
   echo "image: $IMG"
   [ -f "$IMG" ] && echo "size_bytes: $(stat -c%s "$IMG")" && echo "modified: $(stat -c%y "$IMG")"
-  case "$IMG" in "$E"/*) [ -f "$IMG.sha256" ] || sha256sum "$IMG" > "$IMG.sha256"; echo "sha256: $(cut -d' ' -f1 "$IMG.sha256")";; esac
   echo "docker_hub: docker://boeings/r450.python310.ubuntu.22.04"
   echo "crick_path: /flask/apps/containers/all-singularity-images/r450.python310.ubuntu.22.04.v3.sif"
   echo "apptainer: $( (apptainer --version || singularity --version) 2>/dev/null || echo 'n/a (run inside the container)')"
@@ -40,6 +39,8 @@ IMG=${APPTAINER_CONTAINER:-${SINGULARITY_CONTAINER:-${CONTAINER_IMG:-unknown}}}
   echo "def_source: $DEF_SRC"
   echo "date: $(date -Iseconds)  user: $USER"
 } > "$E/container_info.txt"
+# 3b image checksum + Docker Hub digest (sha256 cached; only hashed again when the image changes)
+if [ -f "$IMG" ]; then bash "$HERE/image_fingerprint.sh" "$IMG" "$E" "${DOCKER_TAG:-2026.11}" > /dev/null || true; fi
 # 4 R / quarto / conda
 Rscript -e 'sessionInfo(); cat("\nrenv", as.character(packageVersion("renv")), "\n")' > "$E/R_sessionInfo.txt" 2>&1 || true
 (quarto --version 2>/dev/null || echo n/a) > "$E/quarto_version.txt"

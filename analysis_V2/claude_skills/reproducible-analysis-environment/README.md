@@ -6,7 +6,7 @@ the environment record in `envs/`. Rules: `SKILL.md`.
 
 | folder | content |
 |---|---|
-| `scripts/` | `get_container.sh`, `env.example.sh`, `create_venv.sh`, `renv_init_module.R`, `document_env.sh`, `run_jupyter.sh` |
+| `scripts/` | `get_container.sh`, `image_fingerprint.sh`, `env.example.sh`, `create_venv.sh`, `setup_nbstripout.sh`, `renv_init_module.R`, `document_env.sh`, `run_jupyter.sh` |
 | `templates/notebook/` | `analysis_template.ipynb` (venv check, rpy2 start-up, renv, paths, environment record) |
 | `templates/quarto_book/` | Quarto book (R + python via reticulate): `_quarto.yml`, `_common.R`, `index.qmd`, `01_environment.qmd`, `02_analysis.qmd` |
 | `templates/envs_README.md` | README for the project's `envs/` folder |
