@@ -1,6 +1,6 @@
 ---
 name: figure-and-sample-styles-skill
-description: Figure and sample-colour preferences for every python and R figure of an analysis (project 578 IPF integration and similar) - ggplot2 (R) / plotnine or seaborn (python) in the theme_bw house style of the project-690 reports, colours chosen from the Crick PowerPoint template palette, samples coloured as shades of their sample-group colour with sampleName/sampleColor stored in scripts/<repo>/design/sample.name.and.group.colors.csv, heatmaps with ComplexHeatmap (R) or seaborn (python), and differential expression always shown as volcano AND MA plots. Use whenever a figure, palette, sample colour, heatmap or DE plot is made.
+description: Figure and sample-colour preferences for every python and R figure of an analysis (project 578 IPF integration and similar) - ggplot2 (R) / plotnine or seaborn (python) in the theme_bw house style of the project-690 reports, colours chosen from the Crick PowerPoint template palette, samples coloured as shades of their sample-group colour with sampleName/sampleColor stored in scripts/[repo]/design/sample.name.and.group.colors.csv, heatmaps with ComplexHeatmap (R) or seaborn (python), and differential expression always shown as volcano AND MA plots. Use whenever a figure, palette, sample colour, heatmap or DE plot is made.
 ---
 
 # Figure and sample styles
