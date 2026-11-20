@@ -1,6 +1,6 @@
 ---
 name: ipf578-project-conventions
-description: House rules and project skill for project 578 scRNA-seq IPF integration (578_scRNAseq_IPF_integration_GSE136831_GSE136831_GSE128033). Load at the START of EVERY conversation in this project, before any planning or code. Always plan before running complex analyses and confirm the plan with the analyst. Contains the single-cell base approach (scanpy first, Seurat one way with CSV results back, latest project_full.h5ad and project_geosketch.h5ad, geosketch-first iteration, X_umap default, sampleName/sampleColor/clusterName/clusterColor and cta_ columns, YAML design file) and lists the skill modules to load and follow.
+description: "House rules and project skill for project 578 scRNA-seq IPF integration (578_scRNAseq_IPF_integration_GSE136831_GSE136831_GSE128033). Load at the START of EVERY conversation in this project, before any planning or code. Always plan before running complex analyses and confirm the plan with the analyst. Contains the single-cell base approach (scanpy first, Seurat one way with CSV results back, latest project_full.h5ad and project_geosketch.h5ad, geosketch-first iteration, X_umap default, sampleName/sampleColor/clusterName/clusterColor and cta_ columns, YAML design file) and lists the skill modules to load and follow."
 ---
 
 # Project 578 scRNA-seq IPF integration: house rules
