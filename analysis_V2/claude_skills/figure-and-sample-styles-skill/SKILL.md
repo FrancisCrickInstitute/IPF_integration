@@ -52,7 +52,7 @@ Theme **"Francis Crick Institute Theme"** of the Crick PowerPoint template (`Cri
   `#3264B9, #C669FF, #B9E66E, #7DD2FF, #FAE618, #000000`. More than 6 categories: `group_palette(n)` adds darker, then
   lighter variants of the same hues. For many categories (for example > 12 clusters) a larger qualitative palette may be
   used. Say so in the figure legend or notebook.
-- **DE direction:** up in the numerator group `#C669FF` (purple), up in the reference group `#3264B9` (Crick blue), n.s. `#BEBEBE`.
+- **DE direction: standard red and blue**: up in the numerator group **red `#B2182B`**, up in the reference group **blue `#2166AC`** (ColorBrewer RdBu ends), n.s. grey `#BEBEBE`. Not from the template, by choice.
 - **Heatmap scale (row z):** blue-white-red `#3264B9 / #FFFFFF / #C0392B`. Red is not in the template; it is kept for
   readability of diverging scales.
 - Explicit colour instructions from the user, and existing fixed colours (`sampleColor`, `clusterColor`), always win.

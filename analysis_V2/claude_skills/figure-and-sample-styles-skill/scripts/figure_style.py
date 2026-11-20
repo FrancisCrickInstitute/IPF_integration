@@ -23,7 +23,7 @@ CRICK = {
 # base colours for sample groups / categories, in this order (distinct hues first; tints last)
 GROUP_BASE = ["#3264B9", "#C669FF", "#B9E66E", "#7DD2FF", "#FAE618", "#000000"]
 NS_GREY = "#BEBEBE"                      # not significant / background ("Rest")
-DE_UP, DE_DOWN = "#C669FF", "#3264B9"    # up in numerator (purple) / down (Crick blue)
+DE_UP, DE_DOWN = "#B2182B", "#2166AC"    # standard red (up in numerator) / blue (up in reference); ColorBrewer RdBu
 HEATMAP_DIVERGING = ["#3264B9", "#FFFFFF", "#C0392B"]   # row z: blue - white - red (readability exception)
 
 def _hex2rgb(h): h = h.lstrip("#"); return tuple(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))

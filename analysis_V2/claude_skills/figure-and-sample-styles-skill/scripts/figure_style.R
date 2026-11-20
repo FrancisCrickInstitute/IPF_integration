@@ -8,7 +8,7 @@ CRICK <- c(black = "#000000", white = "#FFFFFF", blue = "#3264B9", lightblue = "
            bluetint = "#99B2DC", skytint = "#BEE8FF", greentint = "#DDF2B6")
 GROUP_BASE <- c("#3264B9", "#C669FF", "#B9E66E", "#7DD2FF", "#FAE618", "#000000")
 NS_GREY <- "#BEBEBE"
-DE_UP <- "#C669FF"; DE_DOWN <- "#3264B9"
+DE_UP <- "#B2182B"; DE_DOWN <- "#2166AC"   # standard red / blue (ColorBrewer RdBu)
 HEATMAP_DIVERGING <- c("#3264B9", "#FFFFFF", "#C0392B")
 
 .hls <- function(hex) {                     # hex -> HLS (same maths as python colorsys)
