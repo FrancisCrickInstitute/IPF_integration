@@ -1,0 +1,22 @@
+{
+  "01_dge_pseudobulk.ipynb": {
+    "figures": 45,
+    "tables": 1
+  },
+  "02_dge_tables.ipynb": {
+    "figures": 1,
+    "tables": 1
+  },
+  "03_dge_volcano_ma.ipynb": {
+    "figures": 0,
+    "tables": 0
+  },
+  "04_dge_ora.ipynb": {
+    "figures": 0,
+    "tables": 1
+  },
+  "05_dge_fgsea.ipynb": {
+    "figures": 0,
+    "tables": 1
+  }
+}

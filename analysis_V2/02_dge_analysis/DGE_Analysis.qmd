@@ -1,0 +1,16 @@
+---
+title: "IPF single-cell re-analysis V2: pseudobulk DGE"
+subtitle: "IPF vs Control per cell type with glmGamPoi"
+date: today
+---
+
+## Overview
+
+This report re-runs the legacy DGE analysis of project 578 (`html_local/DGE_Analysis.html`). Raw UMI counts are summed
+per sample and cell type and IPF is compared with Control per cell type with **glmGamPoi** (R; design
+`~ diagnosis + dataset`), followed by over-representation analysis and **fgsea** on MSigDB collections. The legacy
+fibroblast sub-type contrasts (GSE135893 author labels) are included.
+
+Cell types and objects come from the [main analysis](../01_main_analysis/Main_Analysis.html){target="_blank"}. While the
+analysis is reviewed on the 50,000-cell geosketch, the pseudobulks contain few cells per sample: those DGE results are a
+technical test; results for interpretation come from the full-object run.

@@ -1,0 +1,126 @@
+# IPF578.design.yaml - single-cell analysis design, project 578 (skill sc-rnaseq-base-skill / ipf578-project-conventions)
+# Derived from the legacy design file sc.design.file.csv (2024) and GEO metadata (2026-11-20).
+# Samples: IPF578.samples.csv (one row per sample; include = false rows are not analysed).
+# Every analysis section records the parameters it actually used in its report chapter.
+
+project:
+  project_id: IPF578
+  project_name: scRNA-seq IPF integration (re-analysis V2, scanpy)
+  lab: Literature                     # legacy labname; public data re-analysis
+  lims_id: IPF
+  experiment_type: sc_rna_seq
+  species: homo_sapiens
+  ensembl_release: as provided by the GEO submitters (gene symbols harmonised)   # legacy: release-89
+  gse_ids: [GSE136831, GSE135893, GSE128033]
+  pubmed: {GSE136831: "32832599", GSE135893: "32832598", GSE128033: "31221805"}
+  analyst: Stefan Boeing
+  legacy_design: scripts/IPF_integration/design/sc.design.file.csv
+  legacy_report: html_local/Main_Analysis.html, html_local/DGE_Analysis.html
+
+documentation:
+  title: IPF single-cell data re-analysis V2
+  subtitle: GSE136831, GSE135893 and GSE128033 integrated with scanpy; pseudobulk DGE with glmGamPoi
+  abstract: >-
+    Re-analysis of three public lung scRNA-seq studies (79 Control and IPF samples) in python/scanpy,
+    following the legacy Seurat V5 analysis, with added ambient RNA removal (DecontX), doublet removal
+    (scDblFinder), an integration benchmark (unintegrated, Harmony, BBKNN, scANVI; scib-metrics),
+    reference-based cell-type annotation and pseudobulk differential expression (glmGamPoi).
+
+objects:
+  dir: data/anndata
+  full: IPF578_full.h5ad
+  geosketch: IPF578_geosketch.h5ad
+  use_geosketch: true
+  geosketch_n: 50000
+  geosketch_basis: X_pca
+  geosketch_seed: 42
+
+conventions:
+  sample: sampleName
+  sample_color: sampleColor
+  sample_group: sample_group
+  cluster: clusterName
+  cluster_color: clusterColor
+  annotation_prefix: cta_
+  default_reduction_slot: X_umap
+  colour_sheet: scripts/IPF_integration/design/sample.name.and.group.colors.csv
+  patient_metadata: [meta_Dataset, meta_Diagnosis, meta_Patient, meta_Sex, meta_Age, meta_Tissue, meta_TissueSource,
+                     meta_GEO_Disease, meta_AuthorDiagnosis, meta_Site, meta_Libraries, meta_GSM, meta_BioSample,
+                     meta_SRX, meta_GPL, meta_Instrument, meta_PubMed]
+  patient_metadata_source: data/geo_metadata/ (GEO series matrix + GSM records + author supplements, 2026-11-20)
+
+decisions:                            # analyst decisions, dated
+  - {date: 2026-11-20, item: input, value: GEO count matrices (projects 564/575/577), not the legacy merged object}
+  - {date: 2026-11-20, item: COPD samples, value: "18 GSE136831 COPD samples were labelled IPF in the legacy design; relabelled COPD and excluded"}
+  - {date: 2026-11-20, item: GSE136831 IPF subjects, value: keep the 14 legacy subjects (not all 32)}
+  - {date: 2026-11-20, item: ambient RNA, value: DecontX (celda) for all datasets; GSE128033 with empty-droplet background}
+  - {date: 2026-11-20, item: cell types, value: scANVI label transfer from harmonised author labels -> clusterName; CellTypist check}
+  - {date: 2026-11-20, item: mitochondrial QC, value: "per-sample median + 3 MAD, capped at 20% (legacy fixed 5% would remove 51% of GSE136831 author-called cells)"}
+  - {date: 2026-11-21, item: cell-cycle regression, value: "evaluate none/partial/full; use a clear front-runner, otherwise no regression (best practice)"}
+  - {date: 2026-11-20, item: integration batch key, value: sampleName; Diagnosis never used as batch}
+
+analysis:
+  cell_calling:                       # GSE128033 ships raw droplets only
+    method: DropletUtils::emptyDrops
+    lower: 100
+    fdr: 0.001
+  qc:                                 # legacy cut-offs; per-sample overrides in the sample sheet
+    min_genes: 500
+    max_genes: 10000
+    max_pct_mt: 20                    # cap of the per-sample threshold (GSE136831 author cut-off)
+    mt_nmad: 3                        # per-sample mitochondrial threshold = median + 3 MAD (capped); replaces legacy fixed 5%
+    min_cells_per_gene: 3
+    report_mad_outliers: 5            # MADs, reported next to the fixed cut-offs (sc-best-practices QC chapter)
+  ambient:
+    method: celda::decontX
+    per: sampleName
+    background_for_raw_droplets: true
+  doublets:
+    method: scDblFinder
+    per: sampleName
+  normalisation: shifted_log (target_sum = median), layer decontX_counts
+  n_top_genes: 2000                   # legacy NtopGenes
+  n_integration_features: 3000        # legacy scNintegrationFeatures; batch-aware HVG on sampleName
+  hvg_flavor: seurat_v3
+  n_pcs: 30
+  vars_to_regress: []   # chapter 06: cell-cycle variant 'none' (2026-11-21)
+  integration_methods: [unintegrated, harmony, bbknn, scanvi]
+  integration_batch_key: sampleName
+  integration_covariates: [meta_Dataset]
+  integration_method: scANVI                 # chapter 06 benchmark (2026-11-21, geosketch)
+  integration_bio_label: cta_author_harmonised
+  cluster_resolution: 0.2
+  primary_reduction: umap
+  markers: {method: wilcoxon, groupby: clusterName}
+
+dge:
+  method: glmGamPoi pseudobulk (R)
+  pseudobulk_by: sampleName
+  counts_layer: counts                # raw UMI counts for DGE (decontX counts kept for comparison)
+  design: "~ meta_Diagnosis + meta_Dataset"
+  contrast: IPF - Control
+  min_cells_per_pseudobulk: 10
+  min_samples_per_group: 3
+  significance: {padj: 0.05, lfc: 2SD}   # legacy: |logFC| > 2 SD of the contrast and padj < 0.05
+  extra_contrasts:                     # legacy fibroblast comparisons (GSE135893 author fibroblast subtypes)
+    - HAS1HighFib_IPF_vs_Fib_Control
+    - PLIN2posFib_IPF_vs_Fib_Control
+    - HAS1HighFib_IPF_vs_Myofib_Control
+    - PLIN2posFib_IPF_vs_Myofib_Control
+    - HAS1HighFib_IPF_vs_Myofib_IPF
+    - PLIN2posFib_IPF_vs_Myofib_IPF
+    - PLIN2posFib_IPF_vs_HAS1HighFib_IPF
+
+reference_gene_sets:                  # legacy database tables -> MSigDB via msigdbr (R) / GMT files
+  - {label: Hallmark Signatures, msigdb: H}
+  - {label: Pathways, msigdb: "C2:CP"}
+  - {label: GO-BP, msigdb: "C5:GO:BP"}
+  - {label: GO-MF, msigdb: "C5:GO:MF"}
+  - {label: Immunologic Signatures, msigdb: "C7:IMMUNESIGDB"}
+  - {label: Cell Type Signatures, msigdb: C8}
+  # legacy-only (not available offline): TRANSFAC_and_JASPAR_PWMs, networkcategories, LINCS_L1000, cibersort_L22
+
+app_display:
+  default_split: None
+
+samples_sheet: IPF578.samples.csv
