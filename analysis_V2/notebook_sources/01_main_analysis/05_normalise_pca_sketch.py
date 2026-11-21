@@ -99,7 +99,8 @@ for col, t in (("meta_Dataset", "dataset"), ("sample_group", "sample group"), ("
     pal = (dict(zip(adata.obs.clusterName.cat.categories, adata.uns["clusterName_colors"])) if col == "cta_author_harmonised"
            else categorical_colors(sorted(adata.obs[col].astype(str).unique())))
     fig = embedding_plot(adata, "X_umap", col, f"Unintegrated UMAP, all cells: {t}", f"{adata.n_obs:,} cells", palette=pal)
-    base = f"umap_unintegrated_full_{safe(col)}"; rn_save_fig(fig, base); plt.close(fig)
+    # file names distinct from chapter 06 (umap_<method>_<variant>_*)
+    base = f"allcells_umap_unintegrated_{safe(col)}"; rn_save_fig(fig, base); plt.close(fig)
     items.append(dict(label=t, base=base, text=f"UMAP of the unintegrated PCA (full object, {adata.n_obs:,} cells) coloured by {t}."))
 show(rn_dropdown_figures("umap_unintegrated_full", items, prompt="Colour by:"))
 

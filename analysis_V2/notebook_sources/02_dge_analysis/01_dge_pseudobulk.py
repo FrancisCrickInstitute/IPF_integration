@@ -74,7 +74,7 @@ run_contrast <- function(i) {
                      cells_b = sum(m$n_cells[m$group == r$group_b]), status = "ok", design_used = r$design)
   if (n_a < MINS || n_b < MINS) { info$status <- "skipped: < min samples per group"; return(list(info = info, res = NULL)) }
   y <- as.matrix(cnt[, m$pb_id, drop = FALSE]); keep <- rowSums(y >= 5) >= MINS; y <- y[keep, , drop = FALSE]
-  m$grp <- factor(ifelse(m$group == r$group_a, "A", "B"), levels = c("B", "A"))
+  m$grp <- factor(ifelse(m$group == r$group_a, "A", "B"), levels = c("B", "A")); rownames(m) <- m$pb_id
   if (r$paired) {
     shared <- intersect(m$sampleName[m$grp == "A"], m$sampleName[m$grp == "B"])
     m <- m[m$sampleName %in% shared, ]; y <- y[, m$pb_id, drop = FALSE]
@@ -85,6 +85,7 @@ run_contrast <- function(i) {
     X <- model.matrix(~ grp + factor(meta_Dataset), data = m); info$design_used <- "~ group + meta_Dataset"
     if (qr(X)$rank < ncol(X)) { X <- model.matrix(~ grp, data = m); info$design_used <- "~ group (dataset confounded)" }
   } else { X <- model.matrix(~ grp, data = m); info$design_used <- "~ group" }
+  stopifnot(identical(rownames(X), colnames(y)))
   fit <- glm_gp(y, design = X, size_factors = "normed_sum", on_disk = FALSE)
   res <- test_de(fit, contrast = grpA)
   nf <- t(t(y) / fit$size_factors); res$baseMean <- rowMeans(nf)
@@ -99,6 +100,8 @@ info <- do.call(rbind, lapply(out, `[[`, "info")); res <- do.call(rbind, lapply(
 write.csv(info, file.path(dd, "dge_contrast_info.csv"), row.names = FALSE)
 if (!is.null(res)) write.csv(res, file.path(dd, "dge_results_long.csv"), row.names = FALSE)
 cat("glmGamPoi", as.character(packageVersion("glmGamPoi")), ":", sum(info$status == "ok"), "of", nrow(info), "contrasts tested\n")
+if (any(grepl("^error", info$status))) print(info[grepl("^error", info$status), c("contrast", "status")])
+if (sum(info$status == "ok") == 0) stop("no contrast could be tested - see dge_contrast_info.csv")
 
 # %%
 info = pd.read_csv(DGE_DIR / "dge_contrast_info.csv")

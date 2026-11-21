@@ -5,18 +5,18 @@
   },
   "02_dge_tables.ipynb": {
     "figures": 1,
-    "tables": 1
+    "tables": 27
   },
   "03_dge_volcano_ma.ipynb": {
-    "figures": 0,
+    "figures": 72,
     "tables": 0
   },
   "04_dge_ora.ipynb": {
-    "figures": 0,
+    "figures": 17,
     "tables": 1
   },
   "05_dge_fgsea.ipynb": {
-    "figures": 0,
+    "figures": 52,
     "tables": 1
   }
 }
