@@ -21,7 +21,7 @@
 # - Report how robust results are across methods, and adjust for study or batch where the design allows.
 # - **Geosketch caveat:** the sketch over-samples rare cell states, so proportions on the sketch are not the true composition. This run tests the pipeline; interpret the full-data run.
 #
-# Further reading: [Compositional analysis (sc-best-practices)](https://www.sc-best-practices.org/conditions/compositional.html){target="_blank"} · [sccomp](https://github.com/MangiolaLaboratory/sccomp){target="_blank"}
+# Further reading: [Compositional analysis (sc-best-practices)](https://www.sc-best-practices.org/conditions/compositional/){target="_blank"} · [sccomp](https://github.com/MangiolaLaboratory/sccomp){target="_blank"}
 # :::
 
 # %%

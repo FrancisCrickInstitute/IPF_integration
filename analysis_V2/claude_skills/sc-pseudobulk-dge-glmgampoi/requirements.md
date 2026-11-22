@@ -39,5 +39,7 @@ Pseudobulking: RAM ~ size of the counts layer (full 280k-cell object: ~64 GB is 
 `workers` parallel contrasts. Batch jobs: export `OMP_NUM_THREADS` etc. to the CPU count; in a container pin `R_LIBS` to the
 library (e.g. `.../R/library/linux-ubuntu-jammy/R-4.5/x86_64-pc-linux-gnu`) because batch shells do not run renv activation.
 
-Test of both modes (pseudobulk / pseudoreplicate) on simulated data: `glmgampoi_contrasts.R` run with plain `Rscript`
-(glmGamPoi 1.14.3) recovered all 20 simulated DE genes per contrast without false positives (2026-11-21).
+Functional test of both modes (pseudobulk / pseudoreplicate) on simulated Poisson data with no between-sample
+variability: `glmgampoi_contrasts.R` (plain `Rscript`, glmGamPoi 1.14.3) ran end to end and recovered the 20 simulated
+DE genes per contrast (2026-11-21). This checks the code path only - it does not validate error control; pseudoreplicate
+mode remains anti-conservative on real data (non-independent replicates).

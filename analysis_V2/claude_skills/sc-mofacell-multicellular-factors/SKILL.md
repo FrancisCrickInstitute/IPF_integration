@@ -49,7 +49,7 @@ Each cell type's pseudobulk expression is one view; factors are coordinated mult
 12. Geosketch / full switch via `mf.resolve_object_mode()`; outputs in `<out>/mofa/{geosketch|full}/`.
 
 ## 3. Outputs
-`sample_covariates.csv`, `covariate_association.csv`, `view_selection.csv`, `pseudobulk_all_*.csv*`, `celltype_markers_edgeR.csv`,
+`sample_covariates.csv`, `covariate_association.csv`, `view_selection.csv`, `pseudobulk_all_*.csv*`, `celltype_markers.csv`,
 `identity_score_masking.csv`, `view_genes_hvg.csv`, `mofacell_model_K<n>.hdf5`, `seed_runs/`, `factor_seed_stability.csv`,
 `r2_per_view_factor.csv`, `mofacell_mdata.h5mu`, `factor_scores.csv`, `loadings_long.csv.gz`, `factor_covariate_association.csv`,
 `top_loadings.csv`, `loading_enrichment.csv.gz`.

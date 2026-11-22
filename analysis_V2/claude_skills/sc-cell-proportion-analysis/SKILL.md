@@ -5,7 +5,7 @@ description: "Self-contained, transferable recipe for differential cell-type pro
 
 # sc- module: differential cell-type proportions (sccomp, propeller, scCODA)
 
-References: sc-best-practices, *Compositional analysis* (https://www.sc-best-practices.org/conditions/compositional.html);
+References: sc-best-practices, *Compositional analysis* (https://www.sc-best-practices.org/conditions/compositional/);
 Mangiola et al. 2023 PNAS (sccomp); Phipson et al. 2022 Bioinformatics (propeller); Büttner et al. 2021 Nat Commun (scCODA).
 Proportions are compositional (one population expanding shrinks all others) and the sample is the unit.
 

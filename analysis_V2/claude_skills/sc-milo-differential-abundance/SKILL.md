@@ -6,7 +6,7 @@ description: "Self-contained, transferable recipe for Milo neighbourhood differe
 # sc- module: Milo neighbourhood differential abundance
 
 References: Dann et al. 2022, Nat Biotechnol 40:245 (Milo); https://github.com/MarioniLab/miloR; sc-best-practices,
-*Compositional analysis* (https://www.sc-best-practices.org/conditions/compositional.html). Milo tests abundance in
+*Compositional analysis* (https://www.sc-best-practices.org/conditions/compositional/). Milo tests abundance in
 overlapping kNN neighbourhoods, so it finds shifts **within** cell types without cluster boundaries.
 
 | file | content |
@@ -38,8 +38,9 @@ from), `obsm[umap]`, `obs[sample]`, `obs[celltype]`, `obs[factor]` (two levels),
 3,000 cells / 6 samples, `k: 30`: ~2 min. Expect few or no DA neighbourhoods.
 
 ## 5. Pitfalls (seen in practice)
-- Barcodes containing `|` (e.g. `Sample|BARCODE`) make `data.table::fread` auto-detect `|` as separator ->
-  `identical(rownames(emb), barcodes)` fails. `run_milo()` reads with `sep = ","` and character barcodes.
+- Barcodes containing `|` (e.g. `Sample|BARCODE`): reading the inputs without an explicit separator made
+  `identical(rownames(emb), barcodes)` fail (most likely `data.table::fread` separator auto-detection picking `|`).
+  `run_milo()` reads with `sep = ","` and character barcodes, which fixed it.
 - miloR must be installed where the active R library is (renv projects ignore user libraries).
 - A 1-row dummy assay keeps the SingleCellExperiment small - Milo only needs the embedding and the metadata.
 - Large neighbourhood graphs: draw edges with one `LineCollection` (a per-edge plot loop is very slow).
