@@ -96,9 +96,41 @@ For **every new analysis section / chapter and every new analysis module**:
 2. Run the **whole module on the geosketch** first. Review rounds update **only** `<project_id>_geosketch.h5ad`; no extra
    intermediate files.
 3. The analyst reviews and suggests changes. Iterate on the sketch.
-4. **Only after the analyst approves**, set `USE_GEOSKETCH = False` and render the module on the **full** object. This
-   updates `<project_id>_full.h5ad` and refreshes the sketch from it. Large full runs go to the HPC (`general-hpc-connection-skill`).
+4. **Only after the analyst approves**, set `USE_GEOSKETCH = False` (or the central switch, e.g. `IPF578_USE_GEOSKETCH=0`)
+   and render the module on the **full** object. This updates `<project_id>_full.h5ad`. The geosketch object and all
+   geosketch results are **kept** (results in mode sub-folders `.../<analysis>/{geosketch|full}/`); archive the rendered
+   geosketch reports and executed notebooks (e.g. `html_local/<analysis>_geosketch/`, `workdir/<analysis>/notebooks_geosketch_<date>/`)
+   before the full run overwrites them. Large full runs go to the HPC (`general-hpc-connection-skill`).
 Report which object a figure was made from ("geosketch, 50,000 cells" in the legend).
+
+## 6b. From the geosketch scouting run to the full analysis: QC option-scan section
+
+Option scans done on the geosketch to **choose** settings are part of the record and stay in the full-data report.
+When the analysis moves to the full data:
+
+1. Create a report section **"QC: option scans (geosketch)"** (or similar) placed before the first chapter that uses
+   the chosen settings, with **one chapter per scan**, e.g.
+   - *QC: cell-cycle regression scan* - every regression type tested (none / partial `S - G2M` / full `S`, `G2M`) with
+     PCA/UMAP per type, cell-cycle metrics (variance explained by the scores, phase silhouette within cell types,
+     co-localisation of proliferating cells with their lineage), best scib total per type, and the decision rule + result;
+   - *QC: integration method scan* - UMAPs of **every** method x cell-cycle type (coloured by phase, author/cell-type label,
+     dataset), scib-metrics and graph-based metrics tables/heatmaps, training curves, run times, and the selection rule + result;
+   - *QC: UMAP parameter sweep* (if one was done) - one UMAP per tested parameter set (`n_neighbors`, `min_dist`, `spread`,
+     number of PCs / latent dims, metric), the chosen set marked, with the reason;
+   - likewise any other scouting sweep (clustering resolutions, HVG numbers, QC thresholds) that set a parameter.
+2. The scan chapters are **pinned to the geosketch** (e.g. `load_input(..., force="geosketch")`) regardless of the
+   full-data switch, change **no object**, and reuse the scouting models (scVI/scANVI latents) instead of retraining;
+   all other steps are recomputed with fixed seeds so the outputs equal the scouting run. Store their results (scores,
+   UMAP coordinates of every option, decision json) in `workdir/<analysis>/<scan>_geosketch/`.
+3. The full-data chapter then applies **only the selected option(s)** to all cells (no repeated benchmark unless the
+   analyst asks), reads the decision from the scan's json, writes its own `..._full.json`, and shows a concordance check
+   against the scouting run on the shared cells (e.g. transferred cell types: % identical, cross-tab heatmap).
+4. Legends and the mode banner state that the QC scan chapters show the geosketch scouting run; all other chapters use
+   all cells. The scan sections keep their own chapter numbers in the continuous figure/table numbering.
+
+Worked example (project 578): `06a_qc_cell_cycle_scan` and `06b_qc_integration_scan` (geosketch, section
+"QC: scouting runs (geosketch)"), then `06_integration` (scANVI, no cell-cycle regression, on all 279,738 cells;
+`analysis_V2/notebook_sources/01_main_analysis/` of that project).
 
 ## 7. Design file (create before the analysis starts)
 
@@ -126,6 +158,7 @@ Report which object a figure was made from ("geosketch, 50,000 cells" in the leg
 - [ ] Method checked against sc-best-practices when in doubt; scanpy unless R is needed.
 - [ ] R only via AnnData -> Seurat; results back as CSV; no Seurat -> AnnData conversion.
 - [ ] `USE_GEOSKETCH` switch present; geosketch first; full run only after approval.
+- [ ] Full run: geosketch objects/results kept; option scans (cell-cycle regression, integration methods, UMAP sweeps) kept as a QC option-scan section (6b).
 - [ ] Latest objects saved as `<project_id>_full.h5ad` / `<project_id>_geosketch.h5ad` with md5 + manifest row.
 - [ ] `X_umap` = selected default embedding; `sampleName/sampleColor/clusterName/clusterColor` (+ `cta_*`) checked.
 - [ ] Design yaml + sample sheet current; parameters used recorded in the report.
