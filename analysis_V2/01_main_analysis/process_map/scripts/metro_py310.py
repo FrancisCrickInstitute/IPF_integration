@@ -231,7 +231,7 @@ def tidy(g, regions, chains, theme="light", gap=24, rounds=4, trunk_offset=None,
             x0 = g.stations[frm].x
             for k, (sid, _, _) in enumerate(sorted(sp, key=lambda t: g.stations[t[0]].x)):
                 g.stations[sid].x = x0 + min_spur * (k + 1)
-            # [nf-metro-dokumentation-skill] spur end points sit on the SAME LEVEL as the selected option
+            # [general-nf-metro-dokumentation-skill] spur end points sit on the SAME LEVEL as the selected option
             # (the next station of the selected path); only the selected option continues downwards
             sel = selected_after(frm, regions)
             if sel and sel in g.stations and r.get("spur_style") != "bundle":
@@ -519,7 +519,7 @@ def render(g, regions, theme="light", area_fill="#ededed", area_stroke="#d9d9d9"
     return _ensure_width(svg, max(b["x1"] for b in boxes) + 30), boxes
 
 
-_SUCC = {}   # [nf-metro-dokumentation-skill] station -> next selected station across areas (from LINKS)
+_SUCC = {}   # [general-nf-metro-dokumentation-skill] station -> next selected station across areas (from LINKS)
 
 
 def selected_after(frm, regions):
@@ -537,7 +537,7 @@ def build_map(spec, theme="light"):
     _SUCC.clear(); _SUCC.update({lk[0]: lk[1] for lk in _get(spec, "LINKS", [])})
     mmd, chains = build_mmd(spec)
     g = layout(mmd, **_get(spec, "LAYOUT", {}))
-    # [nf-metro-dokumentation-skill] spur spacing from the longest spur label (labels sit left of their station,
+    # [general-nf-metro-dokumentation-skill] spur spacing from the longest spur label (labels sit left of their station,
     # bold ~8.5 px per character), so a spur label never runs into the selected station
     spur_labels = [lab for r in _get(spec, "REGIONS") for sp in r.get("spurs", {}).values() for _, lab, _ in sp]
     min_spur = max(130.0, 8.5 * max([len(l) for l in spur_labels] or [0]) + 45)
@@ -545,7 +545,7 @@ def build_map(spec, theme="light"):
          bundle=_get(spec, "BUNDLE"), splits=_get(spec, "SPLITS"),
          station_offsets=_get(spec, "STATION_OFFSETS"), min_spur=min_spur)
     svg, boxes = render(g, _get(spec, "REGIONS"), theme=theme)
-    # [nf-metro-dokumentation-skill] canvas wide enough for the title (26 px bold, ~0.62 x size per character)
+    # [general-nf-metro-dokumentation-skill] canvas wide enough for the title (26 px bold, ~0.62 x size per character)
     # and the legend labels (15 px, ~0.55 x size per character)
     title_w = 60 + 0.62 * 26 * len(_get(spec, "TITLE") or "") + 30
     legend_w = 90 + 0.55 * 15 * max([len(l[1]) for l in _get(spec, "LINES")] or [0]) + 30

@@ -1,4 +1,4 @@
-# IPF578.design.yaml - single-cell analysis design, project 578 (skill sc-rnaseq-base-skill / ipf578-project-conventions)
+# IPF578.design.yaml - single-cell analysis design, project 578 (skill sc-rnaseq-base-skill / general-project-conventions)
 # Derived from the legacy design file sc.design.file.csv (2024) and GEO metadata (2026-11-20).
 # Samples: IPF578.samples.csv (one row per sample; include = false rows are not analysed).
 # Every analysis section records the parameters it actually used in its report chapter.

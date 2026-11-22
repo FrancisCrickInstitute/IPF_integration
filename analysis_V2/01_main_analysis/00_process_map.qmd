@@ -10,7 +10,7 @@ jupyter: ipf578_single_cell_venv_310
 
 The diagram shows the analysis as a tube map, read **from top to bottom**. Each box is one stage. The **solid line** is
 the path that was selected and carried forward; a **dotted branch** to the right marks an option that was tested or
-considered but not used. The map is generated from `process_map/process_map_spec.py` (skill nf-metro-dokumentation-skill);
+considered but not used. The map is generated from `process_map/process_map_spec.py` (skill general-nf-metro-dokumentation-skill);
 the integration step follows the benchmark result of the chapter "Integration benchmark".
 
 ```{python}

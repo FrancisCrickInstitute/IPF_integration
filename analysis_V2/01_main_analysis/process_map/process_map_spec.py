@@ -1,4 +1,4 @@
-"""Process-map spec - project 578 IPF integration, analysis V2 (skill nf-metro-dokumentation-skill).
+"""Process-map spec - project 578 IPF integration, analysis V2 (skill general-nf-metro-dokumentation-skill).
 Single source of truth for the tube map in chapter 00. The integration decision is read from
 workdir/analysis_V2/integration_choice.json (written by chapter 06), so the map follows the benchmark result.
 Single-cell data: Piccadilly-line blue (single-nuclei would be Central-line red)."""

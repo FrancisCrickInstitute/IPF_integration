@@ -15,15 +15,15 @@ Load all of them at the start (`skill("<name>")`; repo copies under `analysis_V2
 
 | module | repo path | governs |
 |---|---|---|
-| `ipf578-html-report-style` | `analysis_V2/claude_skills/ipf578-html-report-style/` | HTML report design, `.html`/`.htm`, numbered legends with downloads, dynamic tables, JavaScript-free drop-downs, folded code, post-render check |
-| `setup-folder-structure-and-project-directory` | `analysis_V2/claude_skills/setup-folder-structure-and-project-directory/` | project folder, `envs/ workdir/ html_local/ data/ scripts/`, no large files in `scripts/` |
-| `reproducible-analysis-environment` | `analysis_V2/claude_skills/reproducible-analysis-environment/` | R 4.5 / python 3.10 container, Jupyter + rpy2 notebooks, renv per sub-analysis, venv, Quarto book, `envs/` record, nbstripout |
-| `hpc-connection-skill` | `analysis_V2/claude_skills/hpc-connection-skill/` | Slurm jobs on the Crick HPC |
-| `figure-and-sample-styles-skill` | `analysis_V2/claude_skills/figure-and-sample-styles-skill/` | figure style, Crick palette, sample shades + colour sheet, heatmaps, volcano + MA |
-| `nf-metro-dokumentation-skill` | `analysis_V2/claude_skills/nf-metro-dokumentation-skill/` | process map (first report chapter, rendered last) |
+| `general-html-report-style` | `analysis_V2/claude_skills/general-html-report-style/` | HTML report design, `.html`/`.htm`, numbered legends with downloads, dynamic tables, JavaScript-free drop-downs, folded code, post-render check |
+| `general-setup-folder-structure-and-project-directory` | `analysis_V2/claude_skills/general-setup-folder-structure-and-project-directory/` | project folder, `envs/ workdir/ html_local/ data/ scripts/`, no large files in `scripts/` |
+| `general-reproducible-analysis-environment` | `analysis_V2/claude_skills/general-reproducible-analysis-environment/` | R 4.5 / python 3.10 container, Jupyter + rpy2 notebooks, renv per sub-analysis, venv, Quarto book, `envs/` record, nbstripout |
+| `general-hpc-connection-skill` | `analysis_V2/claude_skills/general-hpc-connection-skill/` | Slurm jobs on the Crick HPC |
+| `general-figure-and-sample-styles-skill` | `analysis_V2/claude_skills/general-figure-and-sample-styles-skill/` | figure style, Crick palette, sample shades + colour sheet, heatmaps, volcano + MA |
+| `general-nf-metro-dokumentation-skill` | `analysis_V2/claude_skills/general-nf-metro-dokumentation-skill/` | process map (first report chapter, rendered last) |
 
 Precedence: explicit instructions from the analyst > this skill > the modules. Where modules disagree (e.g. two Quarto
-book layouts, heatmap colours), follow `ipf578-html-report-style` for reports and `figure-and-sample-styles-skill` for figures,
+book layouts, heatmap colours), follow `general-html-report-style` for reports and `general-figure-and-sample-styles-skill` for figures,
 and say so.
 
 ## 1. Method choice
@@ -65,7 +65,7 @@ otherwise, so the best option is always obvious.
 | column | content |
 |---|---|
 | `sampleName` | sample name (as in the sample sheet) |
-| `sampleColor` | HEX colour per sample (from `scripts/<repo>/design/sample.name.and.group.colors.csv`, `figure-and-sample-styles-skill`) |
+| `sampleColor` | HEX colour per sample (from `scripts/<repo>/design/sample.name.and.group.colors.csv`, `general-figure-and-sample-styles-skill`) |
 | `sample_group` (+ `groupColor`) | sample group and its base colour |
 | `clusterName` | default cluster names |
 | `clusterColor` | HEX colour per cluster (also written to `uns['clusterName_colors']` for scanpy) |
@@ -82,7 +82,7 @@ For **every new analysis section / chapter and every new analysis module**:
    intermediate files.
 3. The analyst reviews and suggests changes. Iterate on the sketch.
 4. **Only after the analyst approves**, set `USE_GEOSKETCH = False` and render the module on the **full** object. This
-   updates `<project_id>_full.h5ad` and refreshes the sketch from it. Large full runs go to the HPC (`hpc-connection-skill`).
+   updates `<project_id>_full.h5ad` and refreshes the sketch from it. Large full runs go to the HPC (`general-hpc-connection-skill`).
 Report which object a figure was made from ("geosketch, 50,000 cells" in the legend).
 
 ## 7. Design file (create before the analysis starts)

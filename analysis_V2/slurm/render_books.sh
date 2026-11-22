@@ -13,7 +13,7 @@ set -euo pipefail
 export SINGULARITYENV_QUARTO_PYTHON=$VENV/bin/python SINGULARITYENV_PROJECT_VENV=$VENV
 export SINGULARITYENV_IPF578_USE_GEOSKETCH=${IPF578_USE_GEOSKETCH:-}
 $SING bash -c "source $VENV/bin/activate && python $MOD/tools/make_mode_banner.py"
-CHK=$MOD/claude_skills/ipf578-html-report-style/style/check_report.py
+CHK=$MOD/claude_skills/general-html-report-style/style/check_report.py
 $SING bash -c "source $VENV/bin/activate && cd $MOD/01_main_analysis && bash render_book.sh"
 $SING bash -c "source $VENV/bin/activate && cd $MOD/02_dge_analysis && quarto render"
 for b in 01_main_analysis 02_dge_analysis; do

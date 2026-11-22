@@ -1,4 +1,4 @@
-# _quarto.yml - project 578 IPF integration, analysis V2, book 02_dge_analysis (skill ipf578-html-report-style)
+# _quarto.yml - project 578 IPF integration, analysis V2, book 02_dge_analysis (skill general-html-report-style)
 # Chapters are the Jupyter notebooks of this folder (executed on Slurm with nbconvert, rendered from stored outputs).
 project:
   type: website

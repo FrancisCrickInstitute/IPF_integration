@@ -7,10 +7,10 @@
 #SBATCH --mem=32G
 #SBATCH --output=slurm/logs/%x.%j.out
 #SBATCH --error=slurm/logs/%x.%j.err
-# Creates the project venv inside the container and installs the analysis stack (reproducible-analysis-environment).
+# Creates the project venv inside the container and installs the analysis stack (general-reproducible-analysis-environment).
 set -euo pipefail
 . "${SLURM_SUBMIT_DIR}/slurm/lib/preamble.sh"
-SK=$MOD/claude_skills/reproducible-analysis-environment/scripts   # repo copy of the skill (self-contained)
+SK=$MOD/claude_skills/general-reproducible-analysis-environment/scripts   # repo copy of the skill (self-contained)
 $SING bash -c "export PROJECT_VENV=$VENV; bash $SK/create_venv.sh"
 $SING bash -c "source $VENV/bin/activate && pip install \
   'scanpy[leiden]' anndata geosketch harmonypy bbknn 'scvi-tools' 'scib-metrics' celltypist decoupler \

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Crick NEMO house environment for project 578 batch jobs (hpc-connection-skill). Source from every job script.
+# Crick NEMO house environment for project 578 batch jobs (general-hpc-connection-skill). Source from every job script.
 ml Singularity/3.6.4
 # ---- PROJECT ---------------------------------------------------------------
 PROJECT_DIR=/nemo/stp/babs/working/boeings/projects/yunemvam/brintha.selvarajah/578_scRNAseq_IPF_integration_GSE136831_GSE136831_GSE128033

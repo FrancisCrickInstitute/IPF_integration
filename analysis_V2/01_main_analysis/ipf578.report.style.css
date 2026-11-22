@@ -2,7 +2,7 @@
    ipf578.report.style.css - house style for all HTML reports of project 578
    (scRNA-seq IPF integration). Built from ipf578.report.style.css.tmpl by
    build_css.py: images are embedded as data URIs; nothing loads at view time.
-   Skill: ipf578-html-report-style.
+   Skill: general-html-report-style.
 
    Brand hierarchy
      1. The Francis Crick Institute (main brand): Crick logo at the top of the

@@ -1,4 +1,4 @@
-"""abbreviate.py - shorten process-step labels for metro-map stations (skill nf-metro-dokumentation-skill).
+"""abbreviate.py - shorten process-step labels for metro-map stations (skill general-nf-metro-dokumentation-skill).
 abbreviate("Highly variable gene selection") -> "HVG selection"; labels <= max_len are returned unchanged.
 """
 import re

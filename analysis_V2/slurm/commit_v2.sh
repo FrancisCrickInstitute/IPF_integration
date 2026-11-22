@@ -11,7 +11,7 @@
 # nbstripout). Other staged changes in the repository are left untouched (pathspec commit). No push.
 set -euo pipefail
 . "${SLURM_SUBMIT_DIR}/slurm/lib/preamble.sh"
-SK=$MOD/claude_skills/reproducible-analysis-environment/scripts   # repo copy of the skill (self-contained)
+SK=$MOD/claude_skills/general-reproducible-analysis-environment/scripts   # repo copy of the skill (self-contained)
 REPO=$PROJECT_DIR/scripts/IPF_integration
 export SINGULARITYENV_PROJECT_VENV=$VENV
 $SING bash -c "export PROJECT_VENV=$VENV; bash $SK/setup_nbstripout.sh $REPO"

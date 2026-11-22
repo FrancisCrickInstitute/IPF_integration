@@ -7,7 +7,7 @@ date: today
 ## Overview
 
 This report re-runs the legacy Seurat V5 analysis of project 578 (`html_local/Main_Analysis.html`) in python/scanpy,
-following the house rules of the project (skill `ipf578-project-conventions`). Every chapter is a Jupyter notebook in
+following the house rules of the project (skill `general-project-conventions`). Every chapter is a Jupyter notebook in
 `scripts/IPF_integration/analysis_V2/01_main_analysis/`; the notebooks are executed on the Crick HPC inside the
 `r450.python310.ubuntu.22.04` container and rendered here from their stored outputs. R steps run in `%%R` cells (rpy2).
 

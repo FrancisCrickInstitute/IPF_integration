@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """build_process_map.py - top-to-bottom nf-metro process map of a multi-step analysis
-(skill nf-metro-dokumentation-skill).
+(skill general-nf-metro-dokumentation-skill).
 
   python build_process_map.py <spec.py> <out_dir> [stem] [--max-len 16]
 

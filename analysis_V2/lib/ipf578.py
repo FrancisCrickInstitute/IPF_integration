@@ -1,15 +1,15 @@
 """ipf578.py - shared helpers for project 578 analysis V2 (scanpy first; R via rpy2 %%R cells).
 
 Assembled from the house skills (pasted verbatim, see the section headers):
-  1. report_helpers.py          (ipf578-html-report-style): numbering, legends, downloads, drop-downs, tables
-  2. figure_style.py            (figure-and-sample-styles-skill): Crick palette, sample shades, theme, volcano + MA
+  1. report_helpers.py          (general-html-report-style): numbering, legends, downloads, drop-downs, tables
+  2. figure_style.py            (general-figure-and-sample-styles-skill): Crick palette, sample shades, theme, volcano + MA
   3. sc_base.py                 (sc-rnaseq-base-skill): design, geosketch, X_umap default, conventions, save_latest
   4. project utilities          (this project): paths, DEV mode, display wrappers
 The full source is shown in chapter 01 of the main book (01_setup_design) so it appears in the report.
 """
 # ============================================================== 1. report_helpers.py
 """report_helpers.py - continuous figure/table numbering, legends, download links and
-drop-down menus for project 578 reports (skill ipf578-html-report-style).
+drop-down menus for project 578 reports (skill general-html-report-style).
 Same conventions as report_helpers.R; print the returned HTML from a cell with  #| output: asis
 No JavaScript is relied on except inside the dynamic tables (itables, offline bundle embedded once per page).
 """
@@ -140,7 +140,7 @@ def rn_dropdown_tables(menu_id, items, prompt="Select table:", max_rows=200):
     return _menu(menu_id, [it["label"] for it in items], panels, prompt)
 
 # ============================================================== 2. figure_style.py
-"""figure_style.py - figure and sample colour preferences (skill figure-and-sample-styles-skill).
+"""figure_style.py - figure and sample colour preferences (skill general-figure-and-sample-styles-skill).
 Python side: palettes from the Crick PowerPoint template, sample shades within sample groups, the
 sample colour sheet, a plotnine/matplotlib theme matching the R theme_bw house style, volcano + MA plots,
 and a seaborn clustermap wrapper. Paste into a notebook setup cell or import from this folder.
@@ -418,7 +418,7 @@ def set_default_reduction(adata, key, note=""):
 
 # ---------------------------------------------------------------------------------------------- conventions
 def add_sample_colors(adata, colour_csv):
-    """sampleColor (and groupColor) from the project colour sheet (figure-and-sample-styles-skill)."""
+    """sampleColor (and groupColor) from the project colour sheet (general-figure-and-sample-styles-skill)."""
     cols = pd.read_csv(colour_csv, dtype=str).set_index("sampleName")
     s = adata.obs["sampleName"].astype(str)
     adata.obs["sampleColor"] = s.map(cols["sampleColor"]).values

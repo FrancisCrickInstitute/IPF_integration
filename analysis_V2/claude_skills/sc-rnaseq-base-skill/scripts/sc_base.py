@@ -85,7 +85,7 @@ def set_default_reduction(adata, key, note=""):
 
 # ---------------------------------------------------------------------------------------------- conventions
 def add_sample_colors(adata, colour_csv):
-    """sampleColor (and groupColor) from the project colour sheet (figure-and-sample-styles-skill)."""
+    """sampleColor (and groupColor) from the project colour sheet (general-figure-and-sample-styles-skill)."""
     cols = pd.read_csv(colour_csv, dtype=str).set_index("sampleName")
     s = adata.obs["sampleName"].astype(str)
     adata.obs["sampleColor"] = s.map(cols["sampleColor"]).values
