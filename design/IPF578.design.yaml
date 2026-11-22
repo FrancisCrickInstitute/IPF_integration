@@ -192,6 +192,27 @@ mofa:                                 # MOFAcell multicellular factor analysis (
   categorical_covariates: [meta_Diagnosis, meta_Dataset, meta_Sex_combined, meta_Tissue, meta_TissueSource, meta_Instrument, sex_mismatch]
   numeric_covariates: [meta_Age, cells_postQC, median_total_counts, median_genes, median_pct_mt, median_decontX_contamination]
 
+metaflux:                             # METAFlux community flux balance analysis (book 04_metaflux_analysis; Huang et al. 2023,
+                                      # Nat Commun 14:4883; github.com/KChen-lab/METAFlux @ c904a9c). One model per sample.
+  group_col: clusterName
+  compartments:                       # analyst decision 2026-11-22: ~5 compartments (article scale: 4 groups)
+    Epithelial: [ATI, ATII, Aberrant_Basaloid, Basal, Ciliated, Club, Goblet, Ionocyte, PNEC]
+    Endothelial: [VE_Arterial, VE_Capillary_A, VE_Capillary_B, VE_Peribronchial, VE_Venous, Lymphatic]
+    Myeloid: [Macrophage, Macrophage_Alveolar, cMonocyte, ncMonocyte, cDC1, cDC2, DC_Mature, DC_Langerhans, pDC]
+    Lymphoid: [T, T_Cytotoxic, T_Regulatory, NK, ILC_A, ILC_B, B, B_Plasma, Mast]
+    Stromal: [Fibroblast, Myofibroblast, Pericyte, SMC, Mesothelial]
+  medium: human_blood                 # package medium for human tissue (cell_medium = cell lines)
+  n_bootstrap: 50                     # stratified bootstraps per sample (package multi-sample example: 50)
+  seed: 1
+  min_cells_group: 10                 # a compartment with fewer cells in a sample is left out of that sample's model
+  min_cells_sample: 100
+  fractions: observed                 # observed compartment fractions of the analysed object (sketch: biased, technical run)
+  normalise: cbrt                     # cube-root normalisation of flux scores (package tutorial)
+  test_design: "~ meta_Diagnosis + meta_Dataset"   # per-sample flux ~ diagnosis + dataset (lm), BH
+  padj_cut: 0.05
+  array_parallel: 20                  # concurrent Slurm array tasks
+  osqp_threads: 1
+
 reference_gene_sets:                  # legacy database tables -> MSigDB via msigdbr (R) / GMT files
   - {label: Hallmark Signatures, msigdb: H}
   - {label: Pathways, msigdb: "C2:CP"}
@@ -201,7 +222,58 @@ reference_gene_sets:                  # legacy database tables -> MSigDB via msi
   - {label: Cell Type Signatures, msigdb: C8}
   # legacy-only (not available offline): TRANSFAC_and_JASPAR_PWMs, networkcategories, LINCS_L1000, cibersort_L22
 
-app_display:
-  default_split: None
+biologic:                             # BioLOGIC viewer + website (module analysis_V2/03_biologic; skills sc-biologic-viewer-shinyapp,
+                                      # sc-create-biologic-website). project_id taken from the original project (sc.design.file.csv)
+  project_id: IPF
+  title: "IPF single-cell integration (GSE136831, GSE135893, GSE128033)"
+  subtitle: "scRNA-seq, 79 lungs (45 Control, 34 IPF), three studies integrated with scANVI"
+  description: "Integrated re-analysis of three public IPF single-cell RNA-seq studies (Adams 2020, Habermann 2020, Morse 2019): cell types, IPF vs Control pseudobulk DGE, cell-cell communication, differential abundance and multicellular factors."
+  lab_name: Literature                # as in the original Obio object
+  lab_categories_table: sc_lab_categories
+  data_db: sc_data
+  ref_cat_db: reference_categories_db_new
+  db_host: clvd1-db-u-p-31.thecrick.org
+  db_port: 6008
+  db_user: babs
+  db_password_file: /nemo/stp/babs/working/boeings/Projects/reference_data/pwd_folder/babs.txt   # never printed
+  species: homo_sapiens
+  release: release-89
+  gene_id_column: hgnc_symbol
+  site_url: https://biologic.crick.ac.uk
+  shiny_base_path: /nemo/stp/babs/www/shiny/external/users/boeings/
+  shiny_url: https://bioinformatics.crick.ac.uk/shiny/users/boeings/
+  web_data_dir: /nemo/stp/babs/www/boeings/bioLOGIC_external/data   # served as <site_url>/mdata/<project_id>/
+  backup_stamp: "20261122"            # old entries are kept as <name>_bak<stamp> / <folder>_bak_<stamp>
+  viewer:                             # geosketch (50k) or full object follows objects.use_geosketch / IPF578_USE_GEOSKETCH
+    counts_layer: decontX_counts      # ambient-corrected counts; the app log-normalises them (NormalizeData)
+    default_split: meta_Diagnosis     # default panel split of the app
+    split_levels: [Control, IPF]      # panel order (left -> right)
+    gene_default: SFTPC
+    umaps: {UMAP: X_umap, UMAP_harmony: X_umap_harmony_none, UMAP_scVI: X_umap_scVI_none,
+            UMAP_bbknn: X_umap_bbknn_none, UMAP_unintegrated: X_umap_unintegrated}   # UMAP_1/2 = default (scANVI)
+    tsne: X_tsne
+    n_pcs: 10
+    drop_obs: [_index, barcode, cell_id, in_geosketch, background_used, cta_scanvi_prob, cta_scanvi_prob_full,
+               cta_scanvi_prob_none, cta_scanvi_prob_partial, qc_mad_outlier, qc_mt_threshold, qc_pass]
+  reference_tables:                   # CategoryView gene-set tables (reference_categories_db_new), as in the original Obio object
+    Hallmark Signatures: mysigdb_h_hallmarks
+    Pathways: mysigdb_c2_1329_canonical_pathways
+    GO-BP: GO_Biological_Process_2017
+    GO-MF: mysigdb_c5_MF
+    TF Motifs: TRANSFAC_and_JASPAR_PWMs
+    Protein Complexes: networkcategories
+    Immunologic Signatures: mysigdb_c7_immunologic_signatures
+    LINCS Down: LINCS_L1000_Chem_Pert_down
+    LINCS Up: LINCS_L1000_Chem_Pert_up
+    Cell Type Signatures: cibersort_L22
+  website:
+    default_contrast: DGE_ATII_IPF_vs_ATII_Control   # default 2D scatterplot = volcano plot of this contrast
+    max_colname: 63                   # MySQL column names <= 64 characters
+    report_books: [01_main_analysis, 02_dge_analysis]   # html_local/analysis_V2/<book>; every top-level .html = a tab
+    featureview_html: FeatureView.html
+    slides: false                     # no presentations/ folder in this project
+  experiment:                         # operational.experiments row (experiment_code = project_id)
+    name: "IPF single-cell integration (GSE136831, GSE135893, GSE128033)"
+    main_question: "How do cell types, their gene expression and their communication change in IPF compared with control lungs?"
 
 samples_sheet: IPF578.samples.csv

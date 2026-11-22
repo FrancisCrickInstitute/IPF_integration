@@ -20,6 +20,12 @@ setup_cells = [c for c in TPL if c["cell_type"] == "code"]
 ENV_CHECK, RPY2, RCHECK, RENV, PATHS = setup_cells[0], setup_cells[1], setup_cells[2], setup_cells[3], setup_cells[4]
 ENV_TAIL = setup_cells[-2:]                                   # pip freeze + sessionInfo/renv::status
 RENV_LOAD = "%%R\n# activate this book's renv library (renv.lock in the book folder) for the R cells of this notebook\nrenv::load(getwd())\ncat('renv project:', renv::project(), '\\n')\n"
+RENV_SNAPSHOT = ("%%R\n# R session and the R packages of this module recorded in renv.lock (module folder; shared library R_LIBS)\n"
+                 "pk <- c('biologicViewerSC', 'biologicSeqTools2', 'Seurat', 'SeuratObject', 'dplyr', 'DBI', 'RMySQL', 'tidyr',\n"
+                 "        'purrr', 'scales', 'jsonlite', 'Matrix', 'data.table')\n"
+                 "pk <- pk[vapply(pk, requireNamespace, logical(1), quietly = TRUE)]\n"
+                 "renv::snapshot(project = getwd(), library = .libPaths()[1], packages = pk, prompt = FALSE)\n"
+                 "sessionInfo()\n")
 LIB_IMPORT = ("# ── 5 · Project helpers (full source shown in chapter 01 'Design, samples and patient metadata') ──\n"
               "sys.path.insert(0, str(Path.cwd().parent / 'lib'))\nfrom ipf578 import *\n")
 
@@ -53,11 +59,15 @@ def build(book):
         fm = f"---\ntitle: \"{title}\"\nformat:\n  html:\n    output-ext: htm\n---"
         intro = body.pop(0) if body and body[0]["cell_type"] == "markdown" else cell("markdown", "")
         tip = [body.pop(0)] if body and body[0]["cell_type"] == "markdown" and "callout-tip" in "".join(body[0]["source"]) else []
+        no_renv = (V2 / "notebook_sources" / book / ".no_renv").exists()   # module uses the shared R library (R_LIBS)
+        renv_cells = [] if no_renv else [dict(RENV, outputs=[], execution_count=None), cell("code", RENV_LOAD)]
+        tail = [dict(c, outputs=[], execution_count=None) for c in ENV_TAIL]
+        if no_renv:   # record the R packages used in <book>/renv.lock (no renv library is activated), as in template 690/11
+            tail[-1] = cell("code", RENV_SNAPSHOT)
         cells = [cell("raw", fm), intro] + tip + [cell("markdown", "## Set-up")] + [dict(ENV_CHECK, outputs=[], execution_count=None),
-                 dict(RPY2, outputs=[], execution_count=None), dict(RCHECK, outputs=[], execution_count=None),
-                 dict(RENV, outputs=[], execution_count=None), cell("code", RENV_LOAD),
-                 dict(PATHS, outputs=[], execution_count=None), cell("code", LIB_IMPORT)] + body + \
-                [cell("markdown", "## Environment record")] + [dict(c, outputs=[], execution_count=None) for c in ENV_TAIL]
+                 dict(RPY2, outputs=[], execution_count=None), dict(RCHECK, outputs=[], execution_count=None)] + renv_cells + \
+                [dict(PATHS, outputs=[], execution_count=None), cell("code", LIB_IMPORT)] + body + \
+                [cell("markdown", "## Environment record")] + tail
         nb = {"cells": cells, "metadata": {"kernelspec": KERNEL, "language_info": {"name": "python"}},
               "nbformat": 4, "nbformat_minor": 5}
         for i, c in enumerate(nb["cells"]): c["id"] = f"c{i:03d}"
@@ -77,4 +87,4 @@ def build(book):
     print(book, "rewritten:", out)
 
 if __name__ == "__main__":
-    for b in (sys.argv[1:] or ["01_main_analysis", "02_dge_analysis"]): build(b)
+    for b in (sys.argv[1:] or ["01_main_analysis", "02_dge_analysis", "03_biologic"]): build(b)

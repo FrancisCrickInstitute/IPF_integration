@@ -370,11 +370,12 @@ def geosketch_mode(design, use_geosketch=None):
         return env == "1"
     return bool(design["objects"].get("use_geosketch", True if use_geosketch is None else use_geosketch))
 
-def load_input(design, root, use_geosketch=None, backed=None):
-    """Load the latest object; geosketch or full object according to geosketch_mode()."""
+def load_input(design, root, use_geosketch=None, backed=None, force=None):
+    """Load the latest object; geosketch or full object according to geosketch_mode().
+    force='geosketch' / 'full' pins the object regardless of the switch (QC chapters that document the geosketch scans)."""
     import anndata as ad
     full, sk = object_paths(design, root)
-    use = geosketch_mode(design, use_geosketch)
+    use = (force == "geosketch") if force in ("geosketch", "full") else geosketch_mode(design, use_geosketch)
     p = sk if use else full
     a = ad.read_h5ad(p, backed=backed)
     print(f"input: {'GEOSKETCH' if use else 'FULL'} object {p.name}: {a.n_obs:,} cells x {a.n_vars:,} genes")
@@ -688,3 +689,43 @@ def patch_scanpy_neighbors():
         if isinstance(d, _sp.sparray): d = _sp.csr_matrix(d)
         return orig(d, n_neighbors)
     _nb._gid_orig = orig; _nb._get_indices_distances_from_sparse_matrix = gid
+
+# ---------------------------------------------------------------------------------------------- BioLOGIC website
+def biologic_dge_columns(dge_dir, project_id, site_url="https://biologic.crick.ac.uk", max_len=63):
+    """Column names of the DGE results in the BioLOGIC gene table <project_id>_sc_rna_seq_table and the matching
+    2D-scatterplot URLs (skill sc-create-biologic-website). ONE function for the website upload (03_biologic) and the
+    report links (02_dge_analysis/03_dge_volcano_ma), so both always agree.
+      contrast_<i>_logFC_<name>  log2 fold change          (volcano x, MA y)
+      contrast_<i>_padj_<name>   adjusted p value
+      contrast_<i>_lg10p_<name>  -log10(padj)              (volcano y)
+      add_MA_cts_MA_Avg_<name>   mean log expression       (MA x)
+    i = position among the tested contrasts (status ok) in contrasts.csv order. Names longer than max_len (MySQL limit
+    64) drop the repeated cell type of the reference group (DGE_<ct>_IPF_vs_Control), then are truncated."""
+    dge_dir = Path(dge_dir)
+    con = pd.read_csv(dge_dir / "contrasts.csv")
+    info = pd.read_csv(dge_dir / "dge_contrast_info.csv")
+    con = con[con.contrast.isin(info.loc[info.status == "ok", "contrast"])].reset_index(drop=True)
+    rows = []
+    for i, r in enumerate(con.itertuples(index=False), 1):
+        pre = max(len(f"contrast_{i}_lg10p_"), len("add_MA_cts_MA_Avg_"))
+        name = re.sub(r"[^A-Za-z0-9_]", "_", r.contrast)
+        if pre + len(name) > max_len:
+            (ca, da), (cb, db) = r.group_a.split("|"), r.group_b.split("|")
+            if ca == cb:
+                name = re.sub(r"[^A-Za-z0-9_]", "_", f"DGE_{ca}_{da}_vs_{db}")
+        name = name[: max_len - pre]
+        d = dict(contrast=r.contrast, index=i, celltype=r.group_a.split("|")[0], db_name=name,
+                 logFC=f"contrast_{i}_logFC_{name}", padj=f"contrast_{i}_padj_{name}",
+                 lg10p=f"contrast_{i}_lg10p_{name}", ma=f"add_MA_cts_MA_Avg_{name}")
+        base = f"{site_url.rstrip('/')}/{project_id}/scatterplot"
+        d["volcano_url"] = f"{base}?x_axis={d['logFC']}&y_axis={d['lg10p']}"
+        d["ma_url"] = f"{base}?x_axis={d['ma']}&y_axis={d['logFC']}"
+        rows.append(d)
+    out = pd.DataFrame(rows)
+    cols = out[["logFC", "padj", "lg10p", "ma"]].values.ravel()
+    assert len(set(cols)) == len(cols) and max(map(len, cols)) <= max_len, "BioLOGIC DGE column names not unique / too long"
+    return out
+
+def biologic_link(url, text="here"):
+    """HTML link to an interactive BioLOGIC plot (for figure legends)"""
+    return f'<a href="{html.escape(url)}" target="_blank">{html.escape(text)}</a>'

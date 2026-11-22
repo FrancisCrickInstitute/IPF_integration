@@ -38,6 +38,8 @@ pitfalls, and works outside this project. Load the one matching the analysis ste
 | `sc-cell-proportion-analysis` | cell-type proportions: sccomp, propeller, scCODA + concordance | `da_proportions` |
 | `sc-milo-differential-abundance` | Milo neighbourhood differential abundance (miloR) | `milo` |
 | `sc-mofacell-multicellular-factors` | sample covariates, MOFAcell model, factor interpretation | `mofa` |
+| `sc-biologic-viewer-shinyapp` | BioLOGIC single-cell viewer (biologicViewerSC shiny app); **asks full vs geosketch (default 50k) and the default panel split / order** | `biologic.viewer` |
+| `sc-create-biologic-website` | BioLOGIC website: data object, gene/cell/category tables with DGE columns, volcano/MA links, flat web copy, slides, operational rows; **asks / confirms the project id** | `biologic.website` |
 
 All follow the central geosketch / full switch (section 6) and write to `<analysis>/{geosketch|full}/`.
 

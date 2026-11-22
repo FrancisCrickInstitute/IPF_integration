@@ -2,7 +2,9 @@
 # %% [markdown]
 # # Volcano, MA and violin plots
 #
-# Every contrast is shown as a volcano plot **and** an MA plot (house rule). Red: up in the first group (IPF), blue: up in
+# Every contrast is shown as a volcano plot **and** an MA plot (house rule). Each legend links to the interactive version
+# of the plot on the BioLOGIC website (2D scatterplot of the project gene table; x/y = the contrast columns
+# `contrast_<i>_logFC_`, `contrast_<i>_lg10p_` and `add_MA_cts_MA_Avg_`). Red: up in the first group (IPF), blue: up in
 # the second group (Control); thresholds as in the tables (padj < 0.05, |logFC| > 2 SD of the contrast). Violin plots
 # show the top genes per contrast in the cells used.
 
@@ -14,6 +16,8 @@ adata, use_gs = load_input(design, ROOT, use_geosketch=USE_GEOSKETCH); NOTE = ob
 DGE_DIR = V2WORK / "dge" / ("geosketch" if use_gs else "full")
 res = pd.read_csv(DGE_DIR / "dge_results_long_annotated.csv"); info = pd.read_csv(DGE_DIR / "dge_contrast_info.csv")
 contr = pd.read_csv(DGE_DIR / "contrasts.csv").set_index("contrast"); tested = info[info.status == "ok"].contrast.tolist()
+# interactive versions on the BioLOGIC website (same column names as the upload in analysis_V2/03_biologic)
+BIO = design["biologic"]; bcols = biologic_dge_columns(DGE_DIR, BIO["project_id"], BIO["site_url"], BIO["website"]["max_colname"]).set_index("contrast")
 
 # %%
 iv, im = [], []
@@ -25,8 +29,10 @@ for c in tested:
                       subtitle=f"padj < 0.05 and |logFC| > {cut:.2f} (2 SD); pseudobulk, {NOTE}")
     bv, bm = f"volcano_{safe(c)}", f"ma_{safe(c)}"
     gg_save(v, bv, 7.5, 5.5); gg_save(m, bm, 7.5, 5.5)
-    iv.append(dict(label=c.replace("DGE_", ""), base=bv, text=f"Volcano plot of {c}: red up in {a_}, blue up in {b_}."))
-    im.append(dict(label=c.replace("DGE_", ""), base=bm, text=f"MA plot of {c}: log fold change vs mean of normalised counts."))
+    lv = f" An interactive version of this volcano plot is available on the BioLOGIC website {biologic_link(bcols.loc[c, 'volcano_url'])}." if c in bcols.index else ""
+    lm = f" An interactive version of this MA plot is available on the BioLOGIC website {biologic_link(bcols.loc[c, 'ma_url'])}." if c in bcols.index else ""
+    iv.append(dict(label=c.replace("DGE_", ""), base=bv, text=f"Volcano plot of {c}: red up in {a_}, blue up in {b_}.{lv}"))
+    im.append(dict(label=c.replace("DGE_", ""), base=bm, text=f"MA plot of {c}: log fold change vs mean of normalised counts.{lm}"))
 show("### Volcano plots"); show(rn_dropdown_figures("volcano_plots", iv, prompt="Contrast:"))
 show("### MA plots"); show(rn_dropdown_figures("ma_plots", im, prompt="Contrast:"))
 

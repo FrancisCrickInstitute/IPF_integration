@@ -7,7 +7,7 @@
 # the template analysis of project 690, module 10.
 #
 # 1. **Neighbourhoods.** A kNN graph is built on the integrated embedding chosen in the
-#    [integration benchmark](../01_main_analysis/06_integration_benchmark.htm){target="_blank"}. Neighbourhoods are
+#    [integration method scan](../01_main_analysis/06b_qc_integration_scan.htm){target="_blank"}. Neighbourhoods are
 #    defined by refined sampling of index cells, and cells are counted per neighbourhood and sample.
 # 2. **DA test.** `testNhoods` fits an edgeR quasi-likelihood GLM with design `~ 0 + diagnosis + dataset` and contrast
 #    IPF - Control (the dataset term is dropped if the design is rank-deficient). It uses TMM normalisation and a

@@ -11,7 +11,9 @@ project:
     - 03_load_qc.ipynb
     - 04_ambient_doublets.ipynb
     - 05_normalise_pca_sketch.ipynb
-    - 06_integration_benchmark.ipynb
+    - 06a_qc_cell_cycle_scan.ipynb
+    - 06b_qc_integration_scan.ipynb
+    - 06_integration.ipynb
     - 07_clustering_annotation.ipynb
     - 08_dimred_plots.ipynb
     - 09_cell_cycle.ipynb
@@ -82,10 +84,16 @@ website:
             text: "Ambient RNA and doublets"
           - file: 05_normalise_pca_sketch.ipynb
             text: "Normalisation, variable genes, PCA, geosketch"
+      - section: "QC: scouting runs (geosketch)"
+        contents:
+          - file: 06a_qc_cell_cycle_scan.ipynb
+            text: "QC: cell-cycle regression scan"
+          - file: 06b_qc_integration_scan.ipynb
+            text: "QC: integration method scan"
       - section: "Integration and annotation"
         contents:
-          - file: 06_integration_benchmark.ipynb
-            text: "Integration benchmark"
+          - file: 06_integration.ipynb
+            text: "Integration (all cells)"
           - file: 07_clustering_annotation.ipynb
             text: "Clustering and cell-type annotation"
       - section: "Dimensionality reduction"
