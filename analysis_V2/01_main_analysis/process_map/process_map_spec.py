@@ -59,6 +59,18 @@ REGIONS = [
          main=[("pb", "Pseudobulk per sample"), ("glm", "glmGamPoi IPF vs Control"), ("enr", "ORA and fgsea")],
          decisions=[dict(step="DGE", selected="glmGamPoi pseudobulk, ~ diagnosis + dataset", tested="",
                          basis="analyst decision (accuracy)")]),
+    dict(id="ccc", title="Cell-cell communication", line="sn",
+         main=[("lr", "LIANA consensus per condition"), ("dlr", "DE-based differential CCC"), ("tc2c", "Tensor-cell2cell across samples")],
+         decisions=[dict(step="CCC", selected="LIANA rank_aggregate + glmGamPoi-based LR statistics + Tensor-cell2cell", tested="",
+                         basis="analyst decision (user request: IPF vs Control communication changes)")]),
+    dict(id="da", title="Differential abundance", line="sn",
+         main=[("prop", "Proportions: sccomp, propeller, scCODA"), ("milo", "Milo neighbourhood DA")],
+         decisions=[dict(step="Composition", selected="sccomp (primary) + propeller + scCODA concordance; Milo on the integrated graph",
+                         tested="", basis="template analysis 690 modules 06 and 10")]),
+    dict(id="mofa", title="Multicellular factor analysis", line="sn",
+         main=[("mcov", "Sample covariates"), ("mfit", "MOFAcell model"), ("mint", "Factor interpretation")],
+         decisions=[dict(step="MOFAcell", selected="cell-type views + composition view, ARD, seed stability", tested="",
+                         basis="template analysis 690 module 12")]),
 ]
-LINKS = [("meta", "filt", "sn"), ("dbl", "norm", "sn"), ("isel", "clust", "sn"), ("sn_out", "pb", "sn")]
+LINKS = [("meta", "filt", "sn"), ("dbl", "norm", "sn"), ("isel", "clust", "sn"), ("sn_out", "pb", "sn"), ("glm", "lr", "sn"), ("sn_out", "prop", "sn"), ("sn_out", "mcov", "sn")]
 LAYOUT = dict(x_spacing=130, y_spacing=50)

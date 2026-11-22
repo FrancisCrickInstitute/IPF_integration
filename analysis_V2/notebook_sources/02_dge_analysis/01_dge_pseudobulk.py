@@ -14,6 +14,12 @@
 # DGE on pseudobulks is the recommended approach. **On the geosketch the pseudobulks hold few cells per sample, so this
 # run is a technical test; the results for interpretation come from the full object.**
 
+# %% [markdown]
+# ::: {.callout-tip title="Best practice"}
+# - Compare conditions with **pseudobulk** methods (counts summed per sample and cell type): the sample, not the cell, is the unit of replication. Single-cell tests that treat cells as replicates produce many false positives.
+#
+# Further reading: [Differential gene expression](https://www.sc-best-practices.org/conditions/differential_gene_expression.html){target="_blank"}
+# :::
 # %%
 USE_GEOSKETCH = True
 design, samples = setup_chapter("01_dge_pseudobulk.ipynb")

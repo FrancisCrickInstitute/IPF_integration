@@ -6,6 +6,12 @@
 # geometric sketch (rare cell types are over-represented); proportions for biological interpretation come from the full
 # object after approval.
 
+# %% [markdown]
+# ::: {.callout-tip title="Best practice"}
+# - Cell-type proportions are compositional (they sum to one): a change in one population shifts all others. Formal differential-abundance testing uses compositional models (e.g. scCODA) or neighbourhood methods (e.g. Milo) on the full data.
+#
+# Further reading: [Single-cell best practices: compositional analysis](https://www.sc-best-practices.org){target="_blank"}
+# :::
 # %%
 USE_GEOSKETCH = True
 design, samples = setup_chapter("10_cell_numbers.ipynb")

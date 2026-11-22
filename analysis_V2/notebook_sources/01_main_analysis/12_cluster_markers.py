@@ -8,6 +8,12 @@
 # in at least 25% of the cells of the cell type. On the geosketch, cell numbers differ from the full data and p values are
 # indicative.
 
+# %% [markdown]
+# ::: {.callout-tip title="Best practice"}
+# - Marker p values are inflated because clusters were defined on the same data (double dipping); use them to rank genes, not as evidence.
+#
+# Further reading: [Annotation: marker genes](https://www.sc-best-practices.org/cellular_structure/annotation.html){target="_blank"}
+# :::
 # %%
 USE_GEOSKETCH = True
 design, samples = setup_chapter("12_cluster_markers.ipynb")

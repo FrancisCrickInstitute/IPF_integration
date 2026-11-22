@@ -15,6 +15,13 @@
 # * **Geosketch**: 50,000 cells sampled geometrically on the PCA (`IPF578_geosketch.h5ad`), used for all following
 #   chapters until the full run is approved.
 
+# %% [markdown]
+# ::: {.callout-tip title="Best practice"}
+# - The shifted logarithm is a robust default for dimensionality reduction and clustering; analytic Pearson residuals are an alternative for rare populations.
+# - Select variable genes batch-aware so that genes variable only in one dataset do not dominate.
+#
+# Further reading: [Normalisation](https://www.sc-best-practices.org/preprocessing_visualization/normalization.html){target="_blank"} · [Feature selection](https://www.sc-best-practices.org/preprocessing_visualization/feature_selection.html){target="_blank"} · [Dimensionality reduction](https://www.sc-best-practices.org/preprocessing_visualization/dimensionality_reduction.html){target="_blank"}
+# :::
 # %%
 USE_GEOSKETCH = False    # builds the full object and then the geosketch
 design, samples = setup_chapter("05_normalise_pca_sketch.ipynb")

@@ -6,11 +6,18 @@
 # collections on the genes of every contrast ranked by log fold change (multilevel algorithm, gene sets of 15-500 genes).
 # Results are returned as CSV.
 
+# %% [markdown]
+# ::: {.callout-tip title="Best practice"}
+# - GSEA on genes ranked by their DE statistic avoids cut-offs; interpret the normalised enrichment score (NES) together with the adjusted p value.
+#
+# Further reading: [Gene set enrichment and pathway analysis](https://www.sc-best-practices.org/conditions/gsea_pathway.html){target="_blank"}
+# :::
 # %%
 USE_GEOSKETCH = True
 design, samples = setup_chapter("05_dge_fgsea.ipynb")
+use_gs = geosketch_mode(design, USE_GEOSKETCH)
 import matplotlib.pyplot as plt
-DGE_DIR = V2WORK / "dge" / ("geosketch" if USE_GEOSKETCH else "full"); NOTE = "geosketch" if USE_GEOSKETCH else "full object"
+DGE_DIR = V2WORK / "dge" / ("geosketch" if use_gs else "full"); NOTE = "geosketch" if use_gs else "full object"
 GS_DIR = V2WORK / "genesets"
 COLL = ["Hallmark Signatures", "Pathways", "GO-BP"]
 cols = pd.read_csv(GS_DIR / "collections.csv"); cols = cols[cols.label.isin(COLL)]; cols.to_csv(DGE_DIR / "fgsea_collections.csv", index=False)

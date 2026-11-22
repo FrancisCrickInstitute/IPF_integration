@@ -26,6 +26,13 @@
 #    it ranks first on the graph-based metrics. scANVI is trained with the same labels that score bio-conservation,
 #    which favours it; scVI is its label-free counterpart.
 
+# %% [markdown]
+# ::: {.callout-tip title="Best practice"}
+# - No integration method is best for every dataset: benchmark candidates with scib metrics that balance batch removal against conservation of biology.
+# - Never use the biological condition (here IPF vs Control) as the batch variable - it would remove the signal of interest.
+#
+# Further reading: [Data integration](https://www.sc-best-practices.org/cellular_structure/integration.html){target="_blank"}
+# :::
 # %%
 USE_GEOSKETCH = True     # review on the geosketch; set False only after approval (full run on the HPC)
 design, samples = setup_chapter("06_integration_benchmark.ipynb")

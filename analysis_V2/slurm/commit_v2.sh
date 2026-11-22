@@ -11,11 +11,14 @@
 # nbstripout). Other staged changes in the repository are left untouched (pathspec commit). No push.
 set -euo pipefail
 . "${SLURM_SUBMIT_DIR}/slurm/lib/preamble.sh"
-SK=/nemo/stp/babs/working/boeings/claude/claude-science-data/orgs/b0af5df2-c073-4f2b-af44-5b5fababa3bb/skills/reproducible-analysis-environment/scripts
+SK=$MOD/claude_skills/reproducible-analysis-environment/scripts   # repo copy of the skill (self-contained)
 REPO=$PROJECT_DIR/scripts/IPF_integration
 export SINGULARITYENV_PROJECT_VENV=$VENV
 $SING bash -c "export PROJECT_VENV=$VENV; bash $SK/setup_nbstripout.sh $REPO"
 $SING bash -c "export PROJECT_VENV=$VENV; source $PROJECT_DIR/envs/env.boeings.sh; bash $SK/document_env.sh $PROJECT_DIR" || echo "document_env had warnings"
+# commit message: slurm/logs/commit_msg_pending.txt if present (sbatch --export splits values on commas), else $MSG
+if [ -s $MOD/slurm/logs/commit_msg_pending.txt ]; then cp $MOD/slurm/logs/commit_msg_pending.txt $MOD/slurm/logs/commit_msg.txt
+else printf "%s\n" "${MSG:-analysis_V2 update}" > $MOD/slurm/logs/commit_msg.txt; fi
 PATHS="analysis_V2 .gitattributes design/IPF578.design.yaml design/IPF578.samples.csv design/sample.name.and.group.colors.csv design/author_label_harmonisation.csv"
-$SING bash -c "cd $REPO && git add $PATHS && git commit -m 'analysis_V2: scanpy re-analysis (QC, DecontX, scDblFinder, integration + cell-cycle benchmark, scANVI annotation, glmGamPoi DGE), Quarto books, notebooks, design V2' -- $PATHS && git log --oneline -1 && git status --short | head -20"
+$SING bash -c "cd $REPO && git add $PATHS && git commit -F $MOD/slurm/logs/commit_msg.txt -- $PATHS && git log --oneline -1 && git status --short | head -20"
 echo COMMIT_DONE

@@ -10,6 +10,14 @@ project:
     - 03_dge_volcano_ma.ipynb
     - 04_dge_ora.ipynb
     - 05_dge_fgsea.ipynb
+    - 06_ccc_consensus.ipynb
+    - 07_ccc_differential.ipynb
+    - 08_ccc_tensor.ipynb
+    - 09_da_proportions.ipynb
+    - 10_da_milo.ipynb
+    - 11_mofa_covariates.ipynb
+    - 12_mofa_model.ipynb
+    - 13_mofa_interpretation.ipynb
   resources:
     - "_process_map/*"
 
@@ -34,13 +42,14 @@ format:
     toc-location: left
     number-sections: false
     output-ext: html
+    include-before-body: _mode_banner.html   # analysis mode (geosketch / full), tools/make_mode_banner.py
 
 execute:
   echo: true
   freeze: auto
 
 website:
-  title: "IPF single-cell re-analysis V2: pseudobulk DGE (glmGamPoi)"
+  title: "IPF single-cell re-analysis V2: differential analyses (DGE, CCC, abundance, MOFAcell)"
   favicon: logo.ico
   search: false
   page-footer:
@@ -70,3 +79,25 @@ website:
             text: "Over-representation analysis"
           - file: 05_dge_fgsea.ipynb
             text: "Gene set enrichment analysis (fgsea)"
+      - section: "Cell-cell communication"
+        contents:
+          - file: 06_ccc_consensus.ipynb
+            text: "LIANA consensus per condition"
+          - file: 07_ccc_differential.ipynb
+            text: "DE-based differential interactions"
+          - file: 08_ccc_tensor.ipynb
+            text: "Tensor-cell2cell across samples"
+      - section: "Differential abundance"
+        contents:
+          - file: 09_da_proportions.ipynb
+            text: "Cell-type proportions (sccomp, propeller, scCODA)"
+          - file: 10_da_milo.ipynb
+            text: "Milo neighbourhoods"
+      - section: "Multicellular factor analysis"
+        contents:
+          - file: 11_mofa_covariates.ipynb
+            text: "MOFAcell 1: sample covariates"
+          - file: 12_mofa_model.ipynb
+            text: "MOFAcell 2: factor model"
+          - file: 13_mofa_interpretation.ipynb
+            text: "MOFAcell 3: interpretation"

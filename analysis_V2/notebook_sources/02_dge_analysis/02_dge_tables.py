@@ -9,8 +9,9 @@
 # %%
 USE_GEOSKETCH = True
 design, samples = setup_chapter("02_dge_tables.ipynb")
+use_gs = geosketch_mode(design, USE_GEOSKETCH)
 import matplotlib.pyplot as plt
-DGE_DIR = V2WORK / "dge" / ("geosketch" if USE_GEOSKETCH else "full"); NOTE = "geosketch" if USE_GEOSKETCH else "full object"
+DGE_DIR = V2WORK / "dge" / ("geosketch" if use_gs else "full"); NOTE = "geosketch" if use_gs else "full object"
 res = pd.read_csv(DGE_DIR / "dge_results_long_annotated.csv"); info = pd.read_csv(DGE_DIR / "dge_contrast_info.csv")
 tested = info[info.status == "ok"].contrast.tolist(); print(len(tested), "contrasts with results")
 

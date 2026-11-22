@@ -58,6 +58,7 @@ decisions:                            # analyst decisions, dated
   - {date: 2026-11-20, item: mitochondrial QC, value: "per-sample median + 3 MAD, capped at 20% (legacy fixed 5% would remove 51% of GSE136831 author-called cells)"}
   - {date: 2026-11-21, item: cell-cycle regression, value: "evaluate none/partial/full; use a clear front-runner, otherwise no regression (best practice)"}
   - {date: 2026-11-20, item: integration batch key, value: sampleName; Diagnosis never used as batch}
+  - {date: 2026-11-21, item: downstream analyses, value: "LIANA CCC, differential proportions (sccomp/propeller/scCODA), Milo, MOFAcell; geosketch first, central switch objects.use_geosketch"}
 
 analysis:
   cell_calling:                       # GSE128033 ships raw droplets only
@@ -110,6 +111,86 @@ dge:
     - HAS1HighFib_IPF_vs_Myofib_IPF
     - PLIN2posFib_IPF_vs_Myofib_IPF
     - PLIN2posFib_IPF_vs_HAS1HighFib_IPF
+
+# ---- downstream analyses of the DGE book (chapters 06-13). All chapters follow the central geosketch switch
+# objects.use_geosketch (override per Slurm job: IPF578_USE_GEOSKETCH=0/1); outputs go to workdir/analysis_V2/<analysis>/
+# {geosketch|full}/. Recipes: skills sc-pseudobulk-dge-glmgampoi, sc-cell-cell-communication-liana,
+# sc-cell-proportion-analysis, sc-milo-differential-abundance, sc-mofacell-multicellular-factors.
+ccc:                                  # cell-cell communication, LIANA+ 1.10 (chapters 06-08)
+  groupby: clusterName
+  sample_key: sampleName
+  condition: meta_Diagnosis
+  conditions: [Control, IPF]
+  layer: lognorm                      # log-normalised expression
+  resource: consensus                 # LIANA consensus LR resource
+  expr_prop: 0.1                      # min. fraction of expressing cells in sender / receiver
+  min_cells: 5                        # min. cells per cell type (per condition / sample)
+  n_perms: 1000                       # permutations of rank_aggregate (per condition)
+  magnitude_rank_cutoff: 0.01         # 'expressed' interaction in the descriptive comparison
+  focus_celltypes: [Aberrant_Basaloid, ATII, ATI, Basal, Fibroblast, Myofibroblast, Macrophage, Macrophage_Alveolar,
+                    VE_Capillary_A, VE_Peribronchial, SMC]
+  de_stat: sign(logFC) * sqrt(F)      # gene statistic from the glmGamPoi QL F test (chapter 01)
+  de_padj: 0.05                       # at least one partner significant, both partners same direction
+  tensor_score: magnitude_rank        # per-sample score stacked into the Tensor-cell2cell tensor
+  tensor_how: outer_cells
+  tensor_upper_rank: 10               # elbow search 1..10 (15 took > 4 h on the geosketch: masked NCP)
+  tensor_runs: 3                      # factorisation runs at the chosen rank (best kept)
+  tensor_min_sample_frac: 0.5         # tensor cell types: >= min_cells cells in >= 50% of the samples
+  tensor_reuse_by_sample: true        # reuse liana_by_sample.csv.gz if newer than the input object (50 min on geosketch)
+  tensor_covariates: [meta_Dataset]   # factor test: loading ~ diagnosis + dataset
+
+da_proportions:                       # differential cell-type proportions (chapter 09; template 690 module 06)
+  sample: sampleName
+  celltype: clusterName
+  factor: meta_Diagnosis
+  numerator: IPF
+  denominator: Control
+  covariates: [meta_Dataset]          # sccomp and propeller adjust for dataset; scCODA too (formula)
+  methods: [sccomp, propeller, scCODA]
+  fdr: 0.05
+  sccomp_test_logit_fc: 0.1           # sccomp_test(test_composition_above_logit_fold_change)
+  sccoda_samples: 20000
+  sccoda_warmup: 5000
+  sccoda_fdr: 0.05
+  seed: 42
+
+milo:                                 # Milo neighbourhood differential abundance, miloR (chapter 10; template 690 module 10)
+  embedding: integration_choice       # rep chosen in chapter 06 (integration_choice.json, e.g. X_scANVI_none)
+  umap: integration_choice
+  k: 50
+  d: null                             # null = all dimensions of the embedding
+  prop: 0.05                          # refined sampling of neighbourhood index cells
+  sample: sampleName
+  factor: meta_Diagnosis
+  numerator: IPF
+  denominator: Control
+  covariates: [meta_Dataset]          # dropped automatically if the design becomes rank-deficient
+  spatial_fdr: 0.1                    # Dann et al. 2022
+  mixed_frac: 0.7                     # majority clusterName fraction below this -> 'Mixed'
+  max_lfc_delta: 2                    # groupNhoods
+
+mofa:                                 # MOFAcell multicellular factor analysis (chapters 11-13; template 690 module 12)
+  sample: sampleName
+  celltype: clusterName
+  counts_layer: counts
+  min_cells: 25                       # pseudobulk profiles from < 25 cells are discarded (article)
+  min_counts: 1000
+  min_sample_frac: 0.75               # cell type becomes a view if it has a profile in >= 75% of samples
+  geosketch_overrides: {min_cells: 10, min_sample_frac: 0.5}   # sketch only (~630 cells/sample): article values give 1 view;
+                                      # the full-data run uses min_cells 25 / min_sample_frac 0.75 above
+  filter_by_expr: {min_count: 10, min_total_count: 15, large_n: 10, min_prop: 0.25}
+  marker_fdr: 0.01                    # background markers: edgeR QL, each cell type vs the rest
+  marker_lfc: 1.0
+  marker_method: voom                 # voom (limma, fast) | edgeR (QL, template; > 2 h for 906 profiles x 112 coefficients)
+  identity_top: 50                    # top markers defining the cell-type identity score
+  identity_z: -4                      # profiles with robust z < -4 are masked in their view
+  n_factors: 6                        # ~ article scale; ARD switches off unused factors
+  n_seeds: 5
+  seed: 1337
+  min_factor_r2: 1.0                  # % variance summed over views for an active factor
+  progeny_top: 500
+  categorical_covariates: [meta_Diagnosis, meta_Dataset, meta_Sex_combined, meta_Tissue, meta_TissueSource, meta_Instrument, sex_mismatch]
+  numeric_covariates: [meta_Age, cells_postQC, median_total_counts, median_genes, median_pct_mt, median_decontX_contamination]
 
 reference_gene_sets:                  # legacy database tables -> MSigDB via msigdbr (R) / GMT files
   - {label: Hallmark Signatures, msigdb: H}

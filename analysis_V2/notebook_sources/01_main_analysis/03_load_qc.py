@@ -16,6 +16,13 @@
 # the [single-cell best-practices QC chapter](https://www.sc-best-practices.org/preprocessing_visualization/quality_control.html),
 # are reported next to them. This chapter always runs on all cells: the geosketch is made after normalisation.
 
+# %% [markdown]
+# ::: {.callout-tip title="Best practice"}
+# - Filter permissively and per sample: thresholds based on median absolute deviations (MAD) adapt to each sample's depth and tissue; fixed cut-offs can remove whole cell types (here: mitochondrial fraction in lung myeloid cells).
+# - Re-assess QC after clustering - low-quality cells often form their own clusters.
+#
+# Further reading: [Quality control](https://www.sc-best-practices.org/preprocessing_visualization/quality_control.html){target="_blank"}
+# :::
 # %%
 USE_GEOSKETCH = False    # pre-processing: always all cells (the geosketch is created in chapter 05)
 design, samples = setup_chapter("03_load_qc.ipynb")

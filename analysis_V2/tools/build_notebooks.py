@@ -52,7 +52,8 @@ def build(book):
         title, body = parse(p)
         fm = f"---\ntitle: \"{title}\"\nformat:\n  html:\n    output-ext: htm\n---"
         intro = body.pop(0) if body and body[0]["cell_type"] == "markdown" else cell("markdown", "")
-        cells = [cell("raw", fm), intro, cell("markdown", "## Set-up"), dict(ENV_CHECK, outputs=[], execution_count=None),
+        tip = [body.pop(0)] if body and body[0]["cell_type"] == "markdown" and "callout-tip" in "".join(body[0]["source"]) else []
+        cells = [cell("raw", fm), intro] + tip + [cell("markdown", "## Set-up")] + [dict(ENV_CHECK, outputs=[], execution_count=None),
                  dict(RPY2, outputs=[], execution_count=None), dict(RCHECK, outputs=[], execution_count=None),
                  dict(RENV, outputs=[], execution_count=None), cell("code", RENV_LOAD),
                  dict(PATHS, outputs=[], execution_count=None), cell("code", LIB_IMPORT)] + body + \
@@ -61,11 +62,17 @@ def build(book):
               "nbformat": 4, "nbformat_minor": 5}
         for i, c in enumerate(nb["cells"]): c["id"] = f"c{i:03d}"
         dst = V2 / book / (p.stem + ".ipynb")
-        if dst.exists():   # keep executed outputs when the code is unchanged (only rewrite changed notebooks)
-            old = json.loads(dst.read_text())
-            sig = lambda n: [(c["cell_type"], "".join(c["source"]) if isinstance(c["source"], list) else c["source"]) for c in n["cells"]]
+        if dst.exists():   # keep executed outputs: unchanged notebooks are skipped; if only markdown/raw cells changed,
+            old = json.loads(dst.read_text())       # the outputs of the (identical) code cells are carried over
+            src = lambda c: "".join(c["source"]) if isinstance(c["source"], list) else c["source"]
+            sig = lambda n: [(c["cell_type"], src(c)) for c in n["cells"]]
             if sig(old) == sig(nb):
                 continue
+            oc = [c for c in old["cells"] if c["cell_type"] == "code"]; nc = [c for c in nb["cells"] if c["cell_type"] == "code"]
+            if [src(c) for c in oc] == [src(c) for c in nc]:
+                for o_, n_ in zip(oc, nc):
+                    n_["outputs"] = o_.get("outputs", []); n_["execution_count"] = o_.get("execution_count")
+                print(f"  {dst.name}: text changed, code unchanged - executed outputs kept")
         dst.write_text(json.dumps(nb, indent=1) + "\n"); out.append(dst.name)
     print(book, "rewritten:", out)
 

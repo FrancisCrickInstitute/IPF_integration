@@ -8,6 +8,12 @@
 # Database-only collections (TRANSFAC/JASPAR, protein complexes, LINCS, CIBERSORT) are not available offline and are
 # not used. Cell-cycle genes (Tirosh et al. 2016, updated 2019) come from Seurat (`cc.genes.updated.2019`).
 
+# %% [markdown]
+# ::: {.callout-tip title="Best practice"}
+# - Curated collections (MSigDB Hallmarks, Reactome/KEGG, GO) are the usual basis for enrichment; small, non-redundant collections such as the Hallmarks are easiest to interpret.
+#
+# Further reading: [Gene set enrichment and pathway analysis](https://www.sc-best-practices.org/conditions/gsea_pathway.html){target="_blank"}
+# :::
 # %%
 design, samples = setup_chapter("02_reference_gene_sets.ipynb")
 GS_DIR = V2WORK / "genesets"; GS_DIR.mkdir(exist_ok=True)

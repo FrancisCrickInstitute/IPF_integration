@@ -43,6 +43,7 @@ format:
     toc-location: left
     number-sections: false
     output-ext: html
+    include-before-body: _mode_banner.html   # analysis mode (geosketch / full), tools/make_mode_banner.py
 
 execute:
   echo: true

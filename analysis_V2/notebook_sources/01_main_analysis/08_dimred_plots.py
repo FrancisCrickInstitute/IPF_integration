@@ -8,6 +8,12 @@
 # each cell's 30 nearest neighbours in the latent space that are also among its 30 nearest neighbours in the UMAP
 # (kNN preservation), and the silhouette width of each cell type in the latent space.
 
+# %% [markdown]
+# ::: {.callout-tip title="Best practice"}
+# - UMAP and tSNE are for visualisation only: distances between clusters and cluster sizes in the 2-D plot are not interpretable.
+#
+# Further reading: [Dimensionality reduction](https://www.sc-best-practices.org/preprocessing_visualization/dimensionality_reduction.html){target="_blank"}
+# :::
 # %%
 USE_GEOSKETCH = True
 design, samples = setup_chapter("08_dimred_plots.ipynb")

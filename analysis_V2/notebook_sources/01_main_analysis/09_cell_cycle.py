@@ -5,6 +5,10 @@
 # Re-creates the legacy chapter "Cell Cycle Phase Plots". S and G2/M scores were computed on all cells in chapter 05
 # (Tirosh genes, `sc.tl.score_genes_cell_cycle`); phases are G1, S and G2M. The scores are not regressed out.
 
+# %% [markdown]
+# ::: {.callout-tip title="Best practice"}
+# - Cell-cycle effects are usually scored and inspected rather than regressed out; regression is only advisable when cycling dominates the variation and is not of interest (see the evaluation in the integration chapter).
+# :::
 # %%
 USE_GEOSKETCH = True
 design, samples = setup_chapter("09_cell_cycle.ipynb")

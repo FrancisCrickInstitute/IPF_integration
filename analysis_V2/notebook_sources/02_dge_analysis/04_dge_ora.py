@@ -7,13 +7,20 @@
 # hypergeometric test against all genes tested in that contrast; Benjamini-Hochberg correction per collection, gene sets
 # with 10-500 genes in the universe.
 
+# %% [markdown]
+# ::: {.callout-tip title="Best practice"}
+# - Over-representation depends on arbitrary significance cut-offs; ranking-based GSEA (next chapter) uses all genes and is usually preferred.
+#
+# Further reading: [Gene set enrichment and pathway analysis](https://www.sc-best-practices.org/conditions/gsea_pathway.html){target="_blank"}
+# :::
 # %%
 USE_GEOSKETCH = True
 design, samples = setup_chapter("04_dge_ora.ipynb")
+use_gs = geosketch_mode(design, USE_GEOSKETCH)
 import matplotlib.pyplot as plt
 from scipy.stats import hypergeom
 from scipy.stats import false_discovery_control
-DGE_DIR = V2WORK / "dge" / ("geosketch" if USE_GEOSKETCH else "full"); NOTE = "geosketch" if USE_GEOSKETCH else "full object"
+DGE_DIR = V2WORK / "dge" / ("geosketch" if use_gs else "full"); NOTE = "geosketch" if use_gs else "full object"
 res = pd.read_csv(DGE_DIR / "dge_results_long_annotated.csv")
 cols = pd.read_csv(V2WORK / "genesets" / "collections.csv")
 def read_gmt(p):

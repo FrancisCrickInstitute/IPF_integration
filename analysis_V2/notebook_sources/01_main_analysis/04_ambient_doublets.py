@@ -15,6 +15,13 @@
 # The chapter also **infers donor sex** from *XIST* and chromosome Y genes for every sample (GEO reports sex for
 # GSE136831 only).
 
+# %% [markdown]
+# ::: {.callout-tip title="Best practice"}
+# - Ambient RNA correction (SoupX, DecontX, CellBender) removes contaminating transcripts that otherwise appear as marker genes of the wrong cell type.
+# - Doublets are best called per sample with scDblFinder and removed before clustering.
+#
+# Further reading: [Quality control: ambient RNA and doublets](https://www.sc-best-practices.org/preprocessing_visualization/quality_control.html){target="_blank"}
+# :::
 # %%
 USE_GEOSKETCH = False    # pre-processing: always all cells
 design, samples = setup_chapter("04_ambient_doublets.ipynb")

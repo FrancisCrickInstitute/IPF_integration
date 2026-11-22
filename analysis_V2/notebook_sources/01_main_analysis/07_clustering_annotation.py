@@ -12,6 +12,13 @@
 #   (`cta_celltypist_HLCA`, majority voting over the Leiden clusters `cta_celltypist_HLCA_mv`), following the
 #   [best-practices annotation chapter](https://www.sc-best-practices.org/cellular_structure/annotation.html).
 
+# %% [markdown]
+# ::: {.callout-tip title="Best practice"}
+# - Leiden clustering at several resolutions shows how stable the partition is; the resolution is a choice, not a ground truth.
+# - Reference-based label transfer is fast and consistent, but should be checked against marker genes and an independent classifier.
+#
+# Further reading: [Clustering](https://www.sc-best-practices.org/cellular_structure/clustering.html){target="_blank"} · [Annotation](https://www.sc-best-practices.org/cellular_structure/annotation.html){target="_blank"}
+# :::
 # %%
 USE_GEOSKETCH = True
 design, samples = setup_chapter("07_clustering_annotation.ipynb")

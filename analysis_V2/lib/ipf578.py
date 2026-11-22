@@ -76,6 +76,14 @@ def rn_tab_legend(text, base, n=None, ext="xlsx"):
     return (f'<p class="report-legend"><b>Table {n}:</b> {text} This table can be downloaded as an Excel file '
             f'<a href="report_tables/{base}.{ext}" target="_blank">here</a>.</p>')
 
+def report_fig_path(base, ext="png"):
+    """path of report_figures/<base>.<ext> (for figures written by R cells; show them with rn_figure(base, text))"""
+    return str(_S["fig_dir"] / f"{base}.{ext}")
+
+def report_tab_path(base, ext="csv"):
+    """path of report_tables/<base>.<ext>"""
+    return str(_S["tab_dir"] / f"{base}.{ext}")
+
 def rn_figure(base, text):
     return _raw(f'<div class="report-figure-block">{_img(base, text)}{rn_fig_legend(text, base)}</div>')
 
@@ -349,11 +357,24 @@ def object_paths(design, root):
     return base / o["full"], base / o["geosketch"]
 
 # ---------------------------------------------------------------------------------------------- input toggle
+def geosketch_mode(design, use_geosketch=None):
+    """Central geosketch / full-data switch for all downstream chapters.
+    Priority: a chapter that passes use_geosketch=False (pre-processing: always all cells) keeps False; otherwise the
+    environment variable IPF578_USE_GEOSKETCH (0/1, set by the Slurm job) wins, then design objects.use_geosketch
+    (IPF578.design.yaml, default True), then the chapter value. Full-data re-run without code changes:
+        sbatch --export=ALL,IPF578_USE_GEOSKETCH=0,... slurm/run_notebooks.sh   (or set use_geosketch: false in the yaml)"""
+    if use_geosketch is False:
+        return False
+    env = os.environ.get("IPF578_USE_GEOSKETCH", "")
+    if env in ("0", "1"):
+        return env == "1"
+    return bool(design["objects"].get("use_geosketch", True if use_geosketch is None else use_geosketch))
+
 def load_input(design, root, use_geosketch=None, backed=None):
-    """Load the latest object. use_geosketch=None -> design objects.use_geosketch (default True)."""
+    """Load the latest object; geosketch or full object according to geosketch_mode()."""
     import anndata as ad
     full, sk = object_paths(design, root)
-    use = design["objects"].get("use_geosketch", True) if use_geosketch is None else use_geosketch
+    use = geosketch_mode(design, use_geosketch)
     p = sk if use else full
     a = ad.read_h5ad(p, backed=backed)
     print(f"input: {'GEOSKETCH' if use else 'FULL'} object {p.name}: {a.n_obs:,} cells x {a.n_vars:,} genes")
@@ -548,6 +569,8 @@ def setup_chapter(chapter):
     rn_init(chapter)
     set_mpl_style()
     warnings.filterwarnings("ignore", category=FutureWarning)
+    import logging
+    logging.getLogger("fontTools").setLevel(logging.WARNING)   # PDF font subsetting would flood the notebook output
     d, s = load_ipf_design()
     print(f"chapter {chapter} | project root {ROOT} | DEV={DEV} | {len(s)} included samples | "
           f"{datetime.datetime.now().isoformat(timespec='seconds')}")
@@ -647,6 +670,14 @@ def patch_scib_umap():
     import scib_metrics.nearest_neighbors._dataclass as _dc
     if not getattr(_dc.fuzzy_simplicial_set, "_ipf578_patched", False):
         _dc.fuzzy_simplicial_set = _contiguous_fss(_dc.fuzzy_simplicial_set)
+
+def patch_pertpy_statsmodels():
+    """pertpy 0.10 imports multipletests from statsmodels.sandbox.stats.multicomp, removed in statsmodels 0.15:
+    re-export it there before `import pertpy` (no change of installed packages)."""
+    import statsmodels.sandbox.stats.multicomp as _mc
+    from statsmodels.stats.multitest import multipletests
+    if not hasattr(_mc, "multipletests"):
+        _mc.multipletests = multipletests
 
 def patch_scanpy_neighbors():
     """pynndescent >= 0.7 returns scipy csr_array kNN graphs; scanpy 1.11 neighbours expects csr_matrix (.getnnz).
