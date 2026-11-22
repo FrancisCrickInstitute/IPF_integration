@@ -8,13 +8,13 @@
 ml Singularity/3.6.4
 
 # ---- PROJECT ---------------------------------------------------------------
-# FILL THESE IN. The values below are a worked example from one BABS project -
-# they show the shape each value takes; they are not defaults to inherit.
-MOD=${MOD:-/nemo/stp/babs/working/boeings/projects/papayannopoulosv/drinalda.cela/565_scRNAseq_neutrophils_in_colitis_SC24010_c659/scripts/SC24010/analyses/Conversational_Analysis_Cell_Cell_Communication}
-IMG=${IMG:-/nemo/lab/rouhanif/home/users/boeings/singularity_images/r450.python310.ubuntu.22.04.V3.singularity.image/r450.python310.ubuntu.22.04.v3.sif}
-VENV=${VENV:-/nemo/lab/rouhanif/home/users/boeings/venv/single_cell_venv_310}
-RLIB_ROOT=${RLIB_ROOT:-/nemo/lab/rouhanif/home/users/boeings/R}
-SCRATCH=${SCRATCH:-/nemo/stp/babs/working/boeings/projects/reference_data}
+# FILL THESE IN for the current project (or export them before sourcing this
+# file). The preamble stops with an error if any of them is unset.
+MOD=${MOD:?set MOD to the analysis module directory of the current project}
+IMG=${IMG:?set IMG to the container image (.sif) used by the current project}
+VENV=${VENV:?set VENV to the python venv activated before entering the container}
+RLIB_ROOT=${RLIB_ROOT:?set RLIB_ROOT to the R library root (holds library/, cache/, renv/)}
+SCRATCH=${SCRATCH:?set SCRATCH to the shared reference-data directory}
 
 # ---- python venv (house practice: activate before entering the container) ---
 # shellcheck disable=SC1091
