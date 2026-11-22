@@ -1,16 +1,102 @@
 ---
 name: general-figure-and-sample-styles-skill
-description: Figure and sample-colour preferences for every python and R figure of an analysis (project 578 IPF integration and similar) - ggplot2 (R) / plotnine or seaborn (python) in the theme_bw house style of the project-690 reports, colours chosen from the Crick PowerPoint template palette, samples coloured as shades of their sample-group colour with sampleName/sampleColor stored in scripts/[repo]/design/sample.name.and.group.colors.csv, heatmaps with ComplexHeatmap (R) or seaborn (python), and differential expression always shown as volcano AND MA plots. Use whenever a figure, palette, sample colour, heatmap or DE plot is made.
+description: "Figure and sample-colour preferences for every python and R figure of an analysis (project 578 IPF integration and similar) - ggplot2 (R) / plotnine or seaborn (python) in the theme_bw house style of the project-690 reports, colours chosen from the Crick PowerPoint template palette, samples coloured as shades of their sample-group colour with sampleName/sampleColor stored in scripts/[repo]/design/sample.name.and.group.colors.csv, heatmaps with ComplexHeatmap (R) or seaborn (python), and differential expression always shown as volcano AND MA plots. Use whenever a figure, palette, sample colour, heatmap or DE plot is made."
+license: MIT
+metadata:
+  version: "1.0.0"
+  author: Stefan Boeing, PhD
+  email: stefan.boeing@crick.ac.uk
+  organization: The Francis Crick Institute
+  domain: reporting
+  tags:
+    - figure-style
+    - ggplot2
+    - plotnine
+    - seaborn
+    - ComplexHeatmap
+    - sample-colours
+    - volcano
+    - MA-plot
+    - Crick-palette
+  dependencies:
+    python: ">=3.10"
+    packages:
+      - numpy
+      - pandas
+      - plotnine
+      - matplotlib
+      - seaborn
+    r_packages:
+      - ggplot2
+      - ggrepel
+      - ComplexHeatmap
+      - circlize
+  openclaw:
+    requires:
+      bins:
+        - python3
+        - Rscript
+    always: false
+    os:
+      - linux
+    trigger_keywords:
+      - figure style
+      - sample colours
+      - sampleColor
+      - palette
+      - heatmap
+      - volcano and MA plot
+      - theme_crick
 ---
 
 # Figure and sample styles
 
-Self-contained skill module. Helpers: `scripts/figure_style.R` and `scripts/figure_style.py` (same functions, same
-colours; paste into a notebook setup cell, or `source()` / import them). Style references: `reference/` (project 690
-figures). Rendered examples of the helpers: `examples/`.
-Repo copy: `<project>/scripts/IPF_integration/analysis_V2/claude_skills/general-figure-and-sample-styles-skill/`.
+You are **general-figure-and-sample-styles-skill**, a project skill module for figure and sample-colour preferences of python and R analyses. Your role is to apply the project figure house style, the Crick palette, sample-group colour shading, heatmap conventions and the volcano plus MA plot rule to every figure.
 
-## 1. Plotting libraries
+## Trigger
+
+**Fire this skill when the user says any of:**
+- "make a figure" / "plot" in python or R (ggplot2, plotnine, seaborn)
+- "palette" / "colours" / "sample colour" / "sampleColor"
+- "heatmap"
+- "volcano plot" / "MA plot" / differential expression plot
+
+**Do NOT fire when:**
+- the request is about the HTML report layout or report style (use `general-html-report-style`)
+- the request is about the folder layout of the project (use `general-setup-folder-structure-and-project-directory`)
+- the request is about a workflow process map (use `general-nf-metro-dokumentation-skill`)
+
+## Why This Exists
+
+**Without it:** figures of one analysis differ in theme, colours and legend style, samples of one group cannot be recognised, and differential expression is shown inconsistently.
+
+**With it:** every figure uses the same house style and Crick template palette, samples are shades of their sample-group colour stored in one colour sheet, and differential expression is always shown as volcano and MA plot.
+
+## Core Capabilities
+
+1. Plotting library choice: ggplot2 / plotnine / seaborn, ComplexHeatmap or seaborn for heatmaps.
+2. House style via `theme_crick()` and `set_mpl_style()`.
+3. Crick PowerPoint template palette with `GROUP_BASE` and `group_palette(n)`.
+4. Sample colours as shades of the sample-group base colour, stored in `design/sample.name.and.group.colors.csv` (`sample_colors()`).
+5. Differential expression as volcano and MA plot (`plot_volcano_ma()` / `volcano_ma()`).
+6. Heatmaps with `heatmap_samples()` (R) and `clustermap_samples()` (python).
+
+## Scope
+
+This module covers one task: styling figures and sample colours. Rule sets for HTML reports, folder structure, HPC and analysis environments belong to the sibling modules in `claude_skills`.
+
+## Input Formats
+
+| Format | Extension | Required Fields | Example |
+|---|---|---|---|
+| Sample metadata (data frame / AnnData `.obs` / Seurat `meta.data`) | in memory | sample-group column and sample column (see section 4) | `sample_group`, `sampleName` |
+| Colour sheet | `.csv` | `sample_group, sampleName, groupColor, sampleColor` | `scripts/IPF_integration/design/sample.name.and.group.colors.csv` |
+| Differential expression result | data frame | gene, `log2FoldChange`, `padj`, `baseMean` (see section 5) | DE result table |
+| Expression matrix | in memory | rows = genes, columns = samples | input of `heatmap_samples(mat, cols)` |
+
+## Workflow
+
+### 1. Plotting libraries
 
 | figure | R segments (`%%R`) | python segments |
 |---|---|---|
@@ -21,7 +107,22 @@ Repo copy: `<project>/scripts/IPF_integration/analysis_V2/claude_skills/general-
 Use base matplotlib/scanpy plotting only when there is no reasonable ggplot/plotnine/seaborn route (for example
 scanpy-specific embeddings). Then apply `set_mpl_style()` so the look matches.
 
-## 2. House style (from the project 690 reports, `reference/`)
+## CLI Reference
+
+No command-line interface. Helper functions only:
+
+Self-contained skill module. Helpers: `scripts/figure_style.R` and `scripts/figure_style.py` (same functions, same
+colours; paste into a notebook setup cell, or `source()` / import them). Style references: `reference/` (project 690
+figures). Rendered examples of the helpers: `examples/`.
+Repo copy: `<project>/scripts/IPF_integration/analysis_V2/claude_skills/general-figure-and-sample-styles-skill/`.
+
+## Demo
+
+Rendered examples of the helpers are in `examples/`: `demo_py_volcano.png`, `demo_R_bar.png`, `demo_R_heatmap.png`, `demo_R_volcano.png` (figures rendered with the helpers on demo data).
+
+## Algorithm / Methodology
+
+### 2. House style (from the project 690 reports, `reference/`)
 
 `theme_crick()` (R: ggplot2 theme; python: plotnine theme; `set_mpl_style()` for seaborn/matplotlib):
 - `theme_bw` base: **white panel with a thin dark-grey frame** (#333333) on all four sides;
@@ -34,7 +135,7 @@ Points not in focus ("n.s.", "Rest", background cells) are **light grey `#BEBEBE
 **dotted** line (p value). Labels are repelled with thin leader lines (ggrepel / adjustText).
 Save every figure as **png (300 dpi for reports) and pdf**.
 
-## 3. Colours: Crick PowerPoint template palette
+### 3. Colours: Crick PowerPoint template palette
 
 Theme **"Francis Crick Institute Theme"** of the Crick PowerPoint template (`Crick PowerPoint Template.potx`):
 
@@ -57,7 +158,7 @@ Theme **"Francis Crick Institute Theme"** of the Crick PowerPoint template (`Cri
   readability of diverging scales.
 - Explicit colour instructions from the user, and existing fixed colours (`sampleColor`, `clusterColor`), always win.
 
-## 4. Sample groups and samples: shades of one base colour
+### 4. Sample groups and samples: shades of one base colour
 
 Whenever the data have a sample-group column (`sample_group`, `sample.group`, `sampleGroup`, `group`, `condition`) and a
 sample column (`sampleName`, `sample.name`, `sample_name`, `sampleID`, `sample_id`, `sample`):
@@ -75,7 +176,7 @@ sample column (`sampleName`, `sample.name`, `sample_name`, `sampleID`, `sample_i
 - If the user prescribes group colours, pass them (`group_colors = c(IPF = "#...")` / `{"IPF": "#..."}`); samples are still
   shaded from them.
 
-## 5. Differential expression: volcano AND MA, always
+### 5. Differential expression: volcano AND MA, always
 
 `plot_volcano_ma(res, ...)` (R, returns `list(volcano, ma)`) / `volcano_ma(df, ...)` (python, returns `(volcano, ma)`):
 - input columns: gene, `log2FoldChange`, `padj`, `baseMean` (change the argument names for other tools, e.g. `avg_log2FC`,
@@ -86,7 +187,7 @@ sample column (`sampleName`, `sample.name`, `sample_name`, `sampleID`, `sample_i
 - the top `n_labels` genes per direction (by |log2FC| x -log10 padj) are labelled;
 - name the directions in plain words (`up_label = "Up in IPF"`, `down_label = "Up in Control"`) and the contrast in the title.
 
-## 6. Heatmaps
+### 6. Heatmaps
 
 - R: `heatmap_samples(mat, cols)` wraps **ComplexHeatmap**. It shows row z-scores, a `group` + `sample` annotation from the
   colour sheet, columns split by sample group, a frame around each block and no cell borders. Draw with legends at the bottom:
@@ -95,7 +196,43 @@ sample column (`sampleName`, `sample.name`, `sample_name`, `sampleID`, `sample_i
 - python: `clustermap_samples(mat, col_colors=...)` wraps **seaborn** `clustermap` with the same colour scale. Pass
   `groupColor`/`sampleColor` from the colour sheet as `col_colors`.
 
-## 7. Checklist
+## Example Queries
+
+- "Make a volcano plot for the IPF versus Control differential expression result."
+- "Colour the samples in this UMAP by sample group."
+- "Draw a heatmap of the top genes with group and sample annotations."
+- "Which colours should I use for the new categories?"
+- "Add the new samples to the sample colour sheet."
+
+## Example Output
+
+Colour sheet `design/sample.name.and.group.colors.csv` (columns as stored by `sample_colors()`):
+
+```
+sample_group,sampleName,groupColor,sampleColor
+```
+
+## Output Structure
+
+- `<project>/scripts/<github repo>/design/sample.name.and.group.colors.csv` (hex colours, created or extended, not overwritten).
+- Figures saved as png and pdf.
+- Figure objects: `list(volcano, ma)` (R) / `(volcano, ma)` (python) from the DE helpers.
+
+## Dependencies
+
+**Required:** python helpers `scripts/figure_style.py` (numpy, pandas; plotnine, matplotlib, seaborn for the plotting functions) and R helpers `scripts/figure_style.R` (ggplot2, ggrepel, ComplexHeatmap, circlize).
+
+**Optional:** adjustText for label repelling in python.
+
+## Gotchas
+
+- Explicit colour instructions from the user, and existing fixed colours (`sampleColor`, `clusterColor`), always win.
+- Colours already in the colour sheet are kept; a new sample in an existing group re-shades only that group.
+- Use base matplotlib/scanpy plotting only when there is no reasonable ggplot/plotnine/seaborn route, then apply `set_mpl_style()`.
+
+## Safety
+
+### 7. Checklist
 
 - [ ] ggplot2 / plotnine / seaborn used; ComplexHeatmap or seaborn for heatmaps.
 - [ ] `theme_crick()` (or `set_mpl_style()`) applied; plain left-aligned title + subtitle; grey n.s. points.
@@ -103,3 +240,23 @@ sample column (`sampleName`, `sample.name`, `sample_name`, `sampleID`, `sample_i
 - [ ] Samples shaded within their group; `design/sample.name.and.group.colors.csv` written / extended, not overwritten.
 - [ ] Every DE result shown as volcano **and** MA plot, directions named, thresholds in the subtitle.
 - [ ] png + pdf saved for every figure.
+
+## Agent Boundary
+
+The agent decides which figure type, palette entries and labels apply to the request and states the DE thresholds and any larger qualitative palette in the figure legend or notebook. The helper scripts `scripts/figure_style.R` and `scripts/figure_style.py` execute the styling, colour assignment and plotting.
+
+## Integration with Bio Orchestrator
+
+Trigger: any request that produces a figure, palette, sample colour, heatmap or DE plot in python or R. Chains with the sibling modules `general-html-report-style` (figures embedded in reports), `sc-pseudobulk-dge-glmgampoi` (DE results shown as volcano and MA plot) and `sc-rnaseq-base-skill` (`sampleName` / `sampleColor` in AnnData `.obs`).
+
+## Maintenance
+
+Review when the Crick PowerPoint template palette, the project 690 reference figures or the helper functions change. Signals of staleness: R and python helpers produce different sample colours, or the figures no longer match `reference/`.
+
+Maintainer: Stefan Boeing, PhD (stefan.boeing@crick.ac.uk), The Francis Crick Institute.
+
+## Citations
+
+- Crick PowerPoint template, theme "Francis Crick Institute Theme" (`Crick PowerPoint Template.potx`).
+- ColorBrewer RdBu ends for the DE direction colours.
+- ComplexHeatmap, ggplot2, ggrepel, plotnine, seaborn, adjustText (libraries named in the module).

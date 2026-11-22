@@ -1,18 +1,101 @@
 ---
 name: general-html-report-style
 description: House style for every HTML report of project 578 (scRNA-seq IPF integration, GSE136831 / GSE128033) - Quarto books, Quarto documents and R Markdown/markdown pages. Crick branding from the Crick PowerPoint template (logo, partner strip, "Francis Crick Institute Theme" colours) with Crick green #B9E66E as the prominent bioLOGIC colour, the bioLOGIC lockup under the Crick logo, .html main page and .htm chapters, continuous bold "Figure N:" / "Table N:" legends with pdf / Excel download links, dynamic (DT / itables) tables, JavaScript-free drop-down menus for groups of figures or tables, and authors/emails on every page. Use whenever an HTML report, Quarto book chapter, figure legend, table or drop-down is created or restyled in this project.
+license: MIT
+metadata:
+  version: "1.0.0"
+  author: Stefan Boeing, PhD
+  email: stefan.boeing@crick.ac.uk
+  organization: The Francis Crick Institute
+  domain: reporting
+  tags:
+    - html-report
+    - quarto
+    - report-style
+    - crick-branding
+    - figure-legends
+    - dynamic-tables
+  dependencies:
+    python: ">=3.10"
+    packages:
+      - pyyaml
+      - itables
+    r_packages:
+      - DT
+  openclaw:
+    requires:
+      bins:
+        - python3
+        - Rscript
+        - quarto
+    always: false
+    os:
+      - linux
+    trigger_keywords:
+      - HTML report
+      - Quarto book
+      - Quarto chapter
+      - figure legend
+      - drop-down menu
+      - report style
+      - restyle report
 ---
 
 # Project 578 IPF integration: HTML report style
 
+You are **general-html-report-style**, a project skill module for HTML reporting in project 578 (scRNA-seq IPF integration). Your role is to apply the project's house style (Crick branding, numbered legends with downloads, dynamic tables, JavaScript-free drop-downs, authors on every page) to every HTML report.
+
+## Trigger
+
+**Fire this skill when the user says any of:**
+- "create an HTML report" / "new Quarto book" / "new Quarto chapter"
+- "restyle this report" / "apply the report style"
+- "add a figure legend" / "add a table with download"
+- "drop-down menu for figures" / "drop-down menu for tables"
+
+**Do NOT fire when:**
+- the question is about the analysis itself rather than how a report is styled (use the relevant analysis module in `claude_skills/`).
+
+## Why This Exists
+
+- **Without it**: each report is styled and numbered by hand, and the Crick branding, legends, downloads, tables and drop-downs differ between reports.
+- **With it**: one house style with templates, helpers, a CSS build and a post-render check, applied the same way in every report of the project.
+
+## Core Capabilities
+
+1. **Branding and layout**: Crick logo, bioLOGIC lockup, partner strip and colours from the Crick PowerPoint template; docked sidebar layout of the earlier project reports.
+2. **Numbered legends**: continuous bold "Figure N:" / "Table N:" legends with pdf / Excel download links.
+3. **Dynamic tables**: DT / itables tables with a full xlsx download.
+4. **JavaScript-free drop-downs**: pure HTML + CSS menus for groups of figures or tables.
+5. **Plain pages and checks**: stand-alone HTML pages in the same style and a post-render check script.
+
+### Files in this module
+
+| file | content |
+|---|---|
+| `README.md` | overview of the folders and the build / check commands |
+| `assets/` | Crick logo, partner strips, bioLOGIC icon, lockups and symbol |
+| `style/` | CSS templates and build, Bootstrap theme, plain-page writer, post-render check |
+| `templates/` | Quarto templates, authors file, plain-page template, R and python report helpers |
+
+## Scope
+
+One task: styling and structuring HTML reports of project 578. The content of the analyses is produced by the other modules in `claude_skills/`.
+
 Sub-skill 1 of the project skill for
 `578_scRNAseq_IPF_integration_GSE136831_GSE136831_GSE128033`.
-Canonical copy, assets included, under git:
-`<project>/scripts/IPF_integration/analysis_V2/claude_skills/general-html-report-style/`
-(`<project>` = the folder with the name above; find it by walking up from the working directory).
-Edit the repo copy, then republish. The catalog copy carries the text files only, and the images live in the repo copy's `assets/`.
 
-## 0. First use in a project: ask for the authors
+## Input Formats
+
+| Format | Extension | Required Fields | Example |
+|---|---|---|---|
+| Authors file | `.yml` | `author:` list with `name`, `email`, `affiliations` | `templates/report_authors.yml.template` |
+| Quarto project file | `.yml` | placeholders `@@BOOK@@`, `@@BOOK_MAIN@@`, `@@BOOK_TITLE@@`, `@@AUTHOR_FOOTER@@` | `templates/_quarto.yml.template` |
+| Chapter / main page | `.qmd` | chapter header with `output-ext: htm` | `templates/chapter.qmd.template` |
+
+## Workflow
+
+### 0. First use in a project: ask for the authors
 
 If `analysis_V2/report_authors.yml` (in the repo) does not exist, **ask the user before rendering anything**:
 1. Computational Biology author(s): default **Stefan Boeing**;
@@ -25,7 +108,50 @@ emails appear in each page's title block. Also put them in the footer (`@@AUTHOR
 template, e.g. `Stefan Boeing ([stefan.boeing@crick.ac.uk](mailto:stefan.boeing@crick.ac.uk))`).
 Don't ask again once the file exists. Edit it only if the user says so.
 
-## 1. Layout: the existing project reports
+### 5b. Post-render check (always run before handing back a report)
+
+`python style/check_report.py html_local/<book> --quarto <book_dir>/_quarto.yml` (book) or
+`python style/check_report.py <folder>` (plain pages). Exit code 0 = PASSED; 1 = at least one FAIL. Checks:
+1. **external loads**: no `<script src>`, `<link href>`, `img/source/embed src`, CSS `url()` / `@import` other than `data:` URIs
+   (inline JavaScript inside dynamic tables is allowed);
+2. **broken links**: every relative `href` (pdf, xlsx, other pages) exists on disk;
+3. **numbering**: `Figure N:` / `Table N:` run 1..n without gaps or duplicates across the book in sidebar order (stand-alone
+   pages separately); prefix bold; each legend has a "here" link (figures pdf, tables xlsx/csv); no download link reused;
+4. **file endings**: book main page `.html`, chapters `.htm`, every sidebar page rendered; pages outside the sidebar are flagged;
+5. **JS-free layout and code**: no `panel-tabset` or `<select onchange>`, no collapsed sidebar sections; all code blocks folded.
+Fix every FAIL and re-run the check. Report WARN lines to the user.
+
+## CLI Reference
+
+Command-line use of the style tools (see also section 5a and 5b):
+
+```bash
+python style/build_css.py                                   # after editing a .css.tmpl
+python style/build_css.py --install <book_dir>              # copy design files into a Quarto book folder
+python style/plain_page.py --title ... --body body.html --out html_local/<page>.html
+python style/check_report.py html_local/<book> --quarto <book_dir>/_quarto.yml
+```
+
+### 5a. Plain HTML pages (made without Quarto)
+
+Gateway pages, viewer landing pages and other stand-alone pages use the same house style without Quarto:
+- python: `style/plain_page.py` with `write_plain_page(title, body_html, out, nav=[(text, href|None)], subtitle=...)`
+  (or the CLI `python style/plain_page.py --title ... --body body.html --out html_local/<page>.html`);
+- R: `rn_plain_page(title, body_html, out_file, skill_dir, nav = list(c(text, href|NA)), subtitle = ...)` in `report_helpers.R`.
+Layout: left column with the **Crick logo and the bioLOGIC lockup directly under it**, a black rule and optional navigation; main
+column with a title above the black + green double rule, an author/date block with a green side bar, and the body; footer
+with the green rule, authors + emails, the GitHub link, and the partner strip. The CSS (`style/ipf578.plain.style.css`, built
+by `build_css.py`) and all images are inlined, so the page is one file with no JavaScript. Legends, drop-downs and tables in the body
+use the same helper functions and classes as the books; numbering on a stand-alone page starts at 1. Authors come from
+`analysis_V2/report_authors.yml` (section 0).
+
+## Demo
+
+No separate demo data. The templates in `templates/` (`Main_Analysis.qmd.template`, `chapter.qmd.template`) show a minimal book that follows the style.
+
+## Algorithm / Methodology
+
+### 1. Layout: the existing project reports
 
 The new reports follow the layout of the earlier reports in `<project>/html_local/` (`Main_Analysis.html`,
 `DGE_Analysis.html` and their `.htm` chapters):
@@ -35,7 +161,7 @@ The new reports follow the layout of the earlier reports in `<project>/html_loca
 - `embed-resources: true`: each page is one self-contained file.
 The new design replaces the old `minty` theme and Crick-logotype jpg with the files in section 3.
 
-## 1a. Code: always included, folded by default
+### 1a. Code: always included, folded by default
 
 - Every Quarto book, Quarto document or R Markdown / markdown-based HTML page **includes all code**, **folded** in the
   default view: `code-fold: true`, `code-summary: "Show code"`, `execute: echo: true` (R Markdown:
@@ -45,7 +171,7 @@ The new design replaces the old `minty` theme and Crick-logotype jpg with the fi
 - Helper code (section 5) is **pasted into a setup chunk** of the book (the first chapter, or each stand-alone document),
   not `source()`d or imported from a file, so that it appears in the report.
 
-## 2. File endings
+### 2. File endings
 
 - The **main page** of a book gets **`.html`** (project `output-ext: html`).
 - **Every chapter gets `.htm`**: each chapter header contains
@@ -59,7 +185,7 @@ The new design replaces the old `minty` theme and Crick-logotype jpg with the fi
   output: `html_local/<book>/` (`output-dir: ../../../../html_local/<book>`). Figures go to
   `html_local/<book>/report_figures/` and tables to `html_local/<book>/report_tables/`. Links are always relative.
 
-## 3. Design (Crick main brand, bioLOGIC project brand)
+### 3. Design (Crick main brand, bioLOGIC project brand)
 
 Source: the attached Crick PowerPoint template (`Crick PowerPoint Template.potx`), theme **"Francis Crick
 Institute Theme"**. The template itself is not stored. Only the extracted files are:
@@ -99,7 +225,7 @@ Fonts: Aptos Display / Aptos, with system fallbacks. No web fonts. Square corner
 - `python style/build_css.py --install <book_dir>` copies `ipf578.report.style.css`, `ipf578.theme.scss`,
   `crick_logo.png` and `logo.ico` into a book folder.
 
-## 4. No JavaScript on the web server
+### 4. No JavaScript on the web server
 
 Assume **JavaScript does not run** where the pages are shown. JavaScript may work only inside the dynamic tables.
 - Never load a `.js` file, CDN or web font. `embed-resources: true` inlines what Quarto needs. Check after rendering:
@@ -112,7 +238,7 @@ Assume **JavaScript does not run** where the pages are shown. JavaScript may wor
 - Test with JavaScript **disabled** (Playwright `java_script_enabled=False`): sidebar, legends, drop-downs and footer
   must work, and tables must show the download note.
 
-## 5. Figures and tables: numbering, legends, downloads, drop-downs
+### 5. Figures and tables: numbering, legends, downloads, drop-downs
 
 - **Continuous numbering** across all chapters of a book, in sidebar order: Figure 1, 2, … and Table 1, 2, ….
   The helpers keep per-chapter counts in `report_numbering.json` next to `_quarto.yml` (commit it). If a chapter's
@@ -142,33 +268,28 @@ Helpers in `templates/` (paste their full code into a visible, folded setup chun
 
 Python helpers return raw-HTML blocks (```` ```{=html} ````), so Quarto never re-parses them as markdown.
 
-## 5a. Plain HTML pages (made without Quarto)
+## Example Queries
 
-Gateway pages, viewer landing pages and other stand-alone pages use the same house style without Quarto:
-- python: `style/plain_page.py` with `write_plain_page(title, body_html, out, nav=[(text, href|None)], subtitle=...)`
-  (or the CLI `python style/plain_page.py --title ... --body body.html --out html_local/<page>.html`);
-- R: `rn_plain_page(title, body_html, out_file, skill_dir, nav = list(c(text, href|NA)), subtitle = ...)` in `report_helpers.R`.
-Layout: left column with the **Crick logo and the bioLOGIC lockup directly under it**, a black rule and optional navigation; main
-column with a title above the black + green double rule, an author/date block with a green side bar, and the body; footer
-with the green rule, authors + emails, the GitHub link, and the partner strip. The CSS (`style/ipf578.plain.style.css`, built
-by `build_css.py`) and all images are inlined, so the page is one file with no JavaScript. Legends, drop-downs and tables in the body
-use the same helper functions and classes as the books; numbering on a stand-alone page starts at 1. Authors come from
-`analysis_V2/report_authors.yml` (section 0).
+- "Create a new Quarto book for the pseudobulk results in the project report style."
+- "Add a figure legend with a pdf download link to this chapter."
+- "Put the per-contrast volcano plots into a drop-down menu."
+- "Make a gateway page for the viewers in the house style."
+- "Check the rendered report for numbering and external loads."
 
-## 5b. Post-render check (always run before handing back a report)
+## Example Output
 
-`python style/check_report.py html_local/<book> --quarto <book_dir>/_quarto.yml` (book) or
-`python style/check_report.py <folder>` (plain pages). Exit code 0 = PASSED; 1 = at least one FAIL. Checks:
-1. **external loads**: no `<script src>`, `<link href>`, `img/source/embed src`, CSS `url()` / `@import` other than `data:` URIs
-   (inline JavaScript inside dynamic tables is allowed);
-2. **broken links**: every relative `href` (pdf, xlsx, other pages) exists on disk;
-3. **numbering**: `Figure N:` / `Table N:` run 1..n without gaps or duplicates across the book in sidebar order (stand-alone
-   pages separately); prefix bold; each legend has a "here" link (figures pdf, tables xlsx/csv); no download link reused;
-4. **file endings**: book main page `.html`, chapters `.htm`, every sidebar page rendered; pages outside the sidebar are flagged;
-5. **JS-free layout and code**: no `panel-tabset` or `<select onchange>`, no collapsed sidebar sections; all code blocks folded.
-Fix every FAIL and re-run the check. Report WARN lines to the user.
+A rendered legend follows the format below (from the legend rules in section 5):
 
-## 6. Templates
+```text
+Figure N: <description of the figure>. This figure can be downloaded here.
+Table N: <description of the table>. This table can be downloaded as an Excel file here.
+```
+
+## Output Structure
+
+Rendered output goes to `html_local/<book>/` (main page `.html`, chapters `.htm`, `report_figures/`, `report_tables/`); the numbering file `report_numbering.json` sits next to `_quarto.yml`.
+
+### 6. Templates
 
 `templates/_quarto.yml.template` (placeholders `@@BOOK@@`, `@@BOOK_MAIN@@`, `@@BOOK_TITLE@@`, `@@AUTHOR_FOOTER@@`),
 `Main_Analysis.qmd.template`, `chapter.qmd.template`, `report_authors.yml.template`, `report_helpers.R`,
@@ -178,7 +299,22 @@ collapse-level: 99, search: false`, `search: false`. Footer: authors + GitHub li
 (`FrancisCrickInstitute/IPF_integration`) on the left, "The Francis Crick Institute · Project 578 IPF integration · bioLOGIC"
 on the right, and the partner strip centred below.
 
-## 7. Checklist for every rendered report
+## Dependencies
+
+**Required**: python (`pyyaml`, `itables` for python chapters), R `DT` for R chapters, Quarto for books.
+
+**Optional**: Playwright for the test with JavaScript disabled.
+
+## Gotchas
+
+- You will want to hide code or load external scripts to make a page tidier. Do not: all code stays included and folded, and no external `<script src>`, CDN or web font is used (sections 1a and 4).
+- You will want to re-render only the changed chapter. If the number of figures or tables of a chapter changes, re-render the chapters after it (section 5).
+
+## Safety
+
+Reports are written to the local `html_local/` folder and every asset is embedded, so nothing is loaded from an external service. The checklist and the post-render check below apply to every report.
+
+### 7. Checklist for every rendered report
 
 - [ ] `report_authors.yml` present (asked on first use); authors and emails in the title block and footer.
 - [ ] All code included and folded (`code-fold: true`, `echo: true`; no hidden chunks; helpers pasted in).
@@ -191,3 +327,27 @@ on the right, and the partner strip centred below.
 - [ ] No external `<script src>`; page checked with JavaScript disabled.
 - [ ] Plain (non-Quarto) pages written with `plain_page.py` / `rn_plain_page()`.
 - [ ] `style/check_report.py` PASSED (no FAIL); WARN lines reported.
+
+## Agent Boundary
+
+The agent asks for the authors on first use, writes the chapters and chooses what goes into legends and drop-downs. The helper functions, `build_css.py`, `plain_page.py` and `check_report.py` perform the numbering, saving, CSS build and checks.
+
+## Integration with Bio Orchestrator
+
+Fire when an HTML report, Quarto chapter, legend or drop-down is created or restyled. Used together with the analysis modules in `claude_skills/` whose results are reported.
+
+## Maintenance
+
+Canonical copy, assets included, under git:
+`<project>/scripts/IPF_integration/analysis_V2/claude_skills/general-html-report-style/`
+(`<project>` = the folder with the name above; find it by walking up from the working directory).
+Edit the repo copy, then republish. The catalog copy carries the text files only, and the images live in the repo copy's `assets/`.
+
+- Review when the Crick template, the bioLOGIC branding or the report layout changes.
+- Staleness signals: `style/check_report.py` reports a FAIL on a freshly rendered report, or the templates and helpers no longer match this document.
+- Maintainer: Stefan Boeing, PhD (stefan.boeing@crick.ac.uk), The Francis Crick Institute.
+
+## Citations
+
+- Crick PowerPoint template (`Crick PowerPoint Template.potx`), theme "Francis Crick Institute Theme" (colours and logos).
+- Project repository: `FrancisCrickInstitute/IPF_integration`.
