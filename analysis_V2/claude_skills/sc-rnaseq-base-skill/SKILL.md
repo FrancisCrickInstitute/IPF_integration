@@ -26,6 +26,21 @@ Precedence: explicit instructions from the analyst > this skill > the modules. W
 book layouts, heatmap colours), follow `general-html-report-style` for reports and `general-figure-and-sample-styles-skill` for figures,
 and say so.
 
+## 0b. Analysis recipe modules (self-contained, transferable)
+
+Each module bundles its own `requirements.md` (tested versions, install), `params.yaml` (design-file section), scripts and
+pitfalls, and works outside this project. Load the one matching the analysis step:
+
+| module | analysis | design-file section |
+|---|---|---|
+| `sc-pseudobulk-dge-glmgampoi` | condition DGE per cell type (glmGamPoi); **first asks the analyst: pseudobulk or pseudoreplicate mode** | `dge` |
+| `sc-cell-cell-communication-liana` | LIANA+ consensus, DE-based differential CCC, Tensor-cell2cell | `ccc` |
+| `sc-cell-proportion-analysis` | cell-type proportions: sccomp, propeller, scCODA + concordance | `da_proportions` |
+| `sc-milo-differential-abundance` | Milo neighbourhood differential abundance (miloR) | `milo` |
+| `sc-mofacell-multicellular-factors` | sample covariates, MOFAcell model, factor interpretation | `mofa` |
+
+All follow the central geosketch / full switch (section 6) and write to `<analysis>/{geosketch|full}/`.
+
 ## 1. Method choice
 
 - **Reference:** when unsure how to do a step, look first at the single-cell best-practices guide
