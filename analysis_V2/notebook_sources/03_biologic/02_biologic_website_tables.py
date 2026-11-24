@@ -18,7 +18,7 @@
 # contrast's two groups, MA x axis). Volcano plot: x = logFC, y = lg10p; MA plot: x = add_MA_cts_MA_Avg, y = logFC. The names come from
 # `biologic_dge_columns()` (`lib/ipf578.py`), the same function that writes the links under the volcano and MA plots
 # of the DGE report, so report links and table columns always agree. Source: pseudobulk glmGamPoi results of the DGE
-# book (`workdir/analysis_V2/dge/<mode>/`).
+# book (`workdir/analysis_V2/dge/<dge_mode>/`; design `biologic.website.dge_mode`, independent of the viewer object).
 #
 # Run after notebook 01 (it uses the cleaned viewer object):
 # `sbatch --export=ALL,BOOK=03_biologic,NOTEBOOKS=02_biologic_website_tables --cpus-per-task=8 --mem=256G --time=12:00:00 slurm/run_notebooks.sh`
@@ -26,15 +26,17 @@
 # %%
 design, samples = load_ipf_design()
 BIO = design["biologic"]; W = BIO["website"]; PROJECT_ID = BIO["project_id"]; STAMP = BIO["backup_stamp"]
-use_gs = geosketch_mode(design); MODE = "geosketch" if use_gs else "full"
+VIEW_MODE = W.get("viewer_mode") or ("geosketch" if geosketch_mode(design) else "full")   # viewer object (cell table, averages)
+DGE_MODE = W.get("dge_mode") or VIEW_MODE                                                   # DGE results + MA cells
+MODE = VIEW_MODE
 BWORK = V2WORK / "biologic" / MODE
 RDS_CLEAN = str(BWORK / f"{PROJECT_ID}_viewer_seurat.rds")
-DGE_DIR = V2WORK / "dge" / MODE
+DGE_DIR = V2WORK / "dge" / DGE_MODE
 SETTINGS_JSON = str(BWORK / f"{PROJECT_ID}_settings.json")
 OBIO_FN = str(BWORK / f"{PROJECT_ID}.bioLOGIC.Robj")
 OBIO_ACTIVE = DATA / "biologic_active_object" / f"{PROJECT_ID}.bioLOGIC.Robj"   # house location of the active object
 WORK_DIR = str(BWORK) + "/"; ROOT_DIR = str(ROOT) + "/"; HTML_DIR = str(HTML) + "/"
-print(MODE, RDS_CLEAN, Path(RDS_CLEAN).exists(), "| DGE:", DGE_DIR)
+print("viewer object:", VIEW_MODE, RDS_CLEAN, Path(RDS_CLEAN).exists(), "| DGE results:", DGE_MODE, DGE_DIR)
 
 # %% [markdown]
 # ## 1 · DGE result columns
@@ -60,7 +62,7 @@ for r in bcols.itertuples(index=False):
 # MA x axis: mean log expression of the cells of the two groups of each contrast (celltype_col of contrasts.csv; legacy
 # fibroblast sub-type contrasts use the GSE135893 author labels), log1p(mean(expm1(lognorm))) = Seurat AggregateExpression
 import scipy.sparse as sp
-adata, _ = load_input(design, ROOT)
+adata, _ = load_input(design, ROOT, force=DGE_MODE)   # cells of the object the DGE was computed on
 con = pd.read_csv(DGE_DIR / "contrasts.csv").set_index("contrast")
 X = adata.layers["lognorm"]; X = X.tocsr() if sp.issparse(X) else sp.csr_matrix(X)
 E = X.copy(); E.data = np.expm1(E.data)

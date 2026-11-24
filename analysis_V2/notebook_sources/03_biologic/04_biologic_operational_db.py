@@ -19,14 +19,16 @@
 import json, datetime
 design, samples = load_ipf_design()
 BIO = design["biologic"]; W = BIO["website"]; PROJECT_ID = BIO["project_id"]; STAMP = BIO["backup_stamp"]
-use_gs = geosketch_mode(design); MODE = "geosketch" if use_gs else "full"
+MODE = W.get("viewer_mode") or ("geosketch" if geosketch_mode(design) else "full"); DGE_MODE = W.get("dge_mode") or MODE
 BWORK = V2WORK / "biologic" / MODE; BAK = V2WORK / "biologic" / f"backup_{STAMP}"
 SETTINGS_JSON = str(BWORK / f"{PROJECT_ID}_settings.json")
 assert (BAK / "operational_settings.json").exists() and Path(SETTINGS_JSON).exists()
 bcols = pd.read_csv(BWORK / "biologic_dge_columns.csv")
 site, mdata = BIO["site_url"], f"{BIO['site_url']}/mdata/{PROJECT_ID}/html"
 d0 = bcols.set_index("contrast").loc[W["default_contrast"]]
-n_cells = {"geosketch": "a 50,000-cell geometric sketch (geosketch)", "full": "all cells"}[MODE]
+n_cells = {"geosketch": "a 50,000-cell geometric sketch (geosketch)", "full": "all cells"}
+NOTE_DATA = (f"The FeatureView viewer and the cell table use {n_cells[MODE]}; the differential expression results of GeneView, "
+             f"VennView and the 2D Scatterplot and the reports use {n_cells[DGE_MODE]}.")
 
 # %% [markdown]
 # ## 1 · Report description (Report section of the website)
@@ -54,8 +56,7 @@ the UMAP is the scANVI integration.</li>
 <a href="{d0.volcano_url}">volcano plot</a> and <a href="{d0.ma_url}">MA plot</a> of {d0.celltype} cells.
 Gene sets can be turned into heat maps in <a href="{site}/{PROJECT_ID}/category-view?category_type=Create%20heat%20map">[CategoryView] &gt; Create heat map</a>
 (human gene symbols, separated by commas or pasted from Excel).</p>
-<p><strong>Please note:</strong> the viewer, the website tables and the current reports are based on {n_cells}
-(analysis version 2, {datetime.date.today().isoformat()}). All plots on this website have their own URL: to discuss an
+<p><strong>Please note:</strong> {NOTE_DATA} (analysis version 2, {datetime.date.today().isoformat()}). All plots on this website have their own URL: to discuss an
 observation, add a paragraph to this report, mark the words that should become a link, use the pin icon and paste the
 URL of the plot; press [Update] below the report to save it.</p>"""
 REPORT = re.sub(r"\s*\n\s*", " ", REPORT).strip()

@@ -25,7 +25,8 @@ import shutil, datetime
 import anndata as ad
 design, samples = load_ipf_design()
 BIO = design["biologic"]; V = BIO["viewer"]; PROJECT_ID = BIO["project_id"]; STAMP = BIO["backup_stamp"]
-adata, use_gs = load_input(design, ROOT)
+VMODE = BIO["website"].get("viewer_mode")       # analyst decision (design biologic.website.viewer_mode); null = central switch
+adata, use_gs = load_input(design, ROOT, force=VMODE)
 MODE = "geosketch" if use_gs else "full"
 BWORK = V2WORK / "biologic" / MODE; BWORK.mkdir(parents=True, exist_ok=True)
 RDS = str(BWORK / f"{PROJECT_ID}_viewer_input.rds")      # AnnData -> Seurat (anndata2ri)

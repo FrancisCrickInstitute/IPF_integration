@@ -268,6 +268,8 @@ biologic:                             # BioLOGIC viewer + website (module analys
     Cell Type Signatures: cibersort_L22
   website:
     default_contrast: DGE_ATII_IPF_vs_ATII_Control   # default 2D scatterplot = volcano plot of this contrast
+    dge_mode: full                    # DGE results for the gene table: full | geosketch | null (= same as the viewer object)
+    viewer_mode: geosketch            # object of the viewer / cell table (analyst decision: geosketch 50k)
     max_colname: 63                   # MySQL column names <= 64 characters
     report_books: [01_main_analysis, 02_dge_analysis]   # html_local/analysis_V2/<book>; every top-level .html = a tab
     featureview_html: FeatureView.html

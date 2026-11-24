@@ -5,18 +5,18 @@
   },
   "02_dge_tables.ipynb": {
     "figures": 1,
-    "tables": 27
+    "tables": 38
   },
   "03_dge_volcano_ma.ipynb": {
-    "figures": 72,
+    "figures": 108,
     "tables": 0
   },
   "04_dge_ora.ipynb": {
-    "figures": 17,
+    "figures": 40,
     "tables": 1
   },
   "05_dge_fgsea.ipynb": {
-    "figures": 52,
+    "figures": 74,
     "tables": 1
   },
   "06_ccc_consensus.ipynb": {
@@ -28,7 +28,7 @@
     "tables": 2
   },
   "08_ccc_tensor.ipynb": {
-    "figures": 8,
+    "figures": 7,
     "tables": 2
   },
   "09_da_proportions.ipynb": {

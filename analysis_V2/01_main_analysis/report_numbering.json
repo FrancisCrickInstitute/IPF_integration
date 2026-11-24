@@ -54,5 +54,17 @@
   "13_heatmaps_dotplots_violins.ipynb": {
     "figures": 25,
     "tables": 1
+  },
+  "06a_qc_cell_cycle_scan.ipynb": {
+    "figures": 4,
+    "tables": 2
+  },
+  "06b_qc_integration_scan.ipynb": {
+    "figures": 47,
+    "tables": 3
+  },
+  "06_integration.ipynb": {
+    "figures": 7,
+    "tables": 2
   }
 }
