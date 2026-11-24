@@ -57,19 +57,7 @@ metadata:
 You are **sc-metaflux-community-flux**, a self-contained single-cell analysis recipe module. Your role is to estimate
 metabolic fluxes per sample with METAFlux community models, compare them between two conditions and report the results.
 
-## Compute location: the local HPC cluster is the default (Crick: NEMO)
-
-**All computational work of this module runs on the local HPC cluster by default - at the Francis Crick Institute this
-is the Crick NEMO Slurm cluster** (partition `ncpu`, account `u_babs`, house Singularity container + python venv +
-book renv, submitted over SSH from a login node; recipe: skill `general-hpc-connection-skill`). This includes the input
-preparation, the smoke test, every per-sample model, the collection/test chapters and the report rendering.
-
-* A METAFlux community model is a quadratic program with ~65,000 reactions x 50 bootstraps per sample; samples take
-  minutes to more than a day (see *Runtimes*). This never fits an interactive sandbox, a laptop or a login node.
-* The sandbox / agent session only **writes code, submits jobs, monitors (`sacct`, `squeue`, log tails) and reads
-  results back**. Do not run `compute_sc_flux` in the sandbox, not even "just one sample".
-* Use another target only when the user names it explicitly (another institute's cluster: swap partition, account,
-  container and paths in `scripts/metaflux_array.sh`; keep the one-task-per-sample design).
+**Default compute target: the local HPC cluster - at the Francis Crick Institute the Crick NEMO Slurm cluster. All computational work of this module (inputs, smoke test, per-sample models, tests, report rendering) runs there as Slurm jobs; the agent session only writes code, submits, monitors and reads results back (details: Workflow, "Compute location").**
 
 ## Trigger
 
@@ -131,6 +119,20 @@ Two-condition comparisons of per-sample metabolic flux scores in droplet scRNA-s
   rare states - acceptable only as a labelled technical pipeline test.
 
 ## Workflow
+
+### Compute location: the local HPC cluster is the default (Crick: NEMO)
+
+**All computational work of this module runs on the local HPC cluster by default - at the Francis Crick Institute this
+is the Crick NEMO Slurm cluster** (partition `ncpu`, account `u_babs`, house Singularity container + python venv +
+book renv, submitted over SSH from a login node; recipe: skill `general-hpc-connection-skill`). This includes the input
+preparation, the smoke test, every per-sample model, the collection/test chapters and the report rendering.
+
+* A METAFlux community model is a quadratic program with ~65,000 reactions x 50 bootstraps per sample; samples take
+  minutes to more than a day (see *Runtimes*). This never fits an interactive sandbox, a laptop or a login node.
+* The sandbox / agent session only **writes code, submits jobs, monitors (`sacct`, `squeue`, log tails) and reads
+  results back**. Do not run `compute_sc_flux` in the sandbox, not even "just one sample".
+* Use another target only when the user names it explicitly (another institute's cluster: swap partition, account,
+  container and paths in `scripts/metaflux_array.sh`; keep the one-task-per-sample design).
 
 ### 2. Workflow
 
@@ -275,7 +277,8 @@ exchange, chapter 3 compartments + interaction modes.
 
 ## Maintenance
 
-Pin METAFlux by commit. Re-measure runtimes when the cluster, OSQP or bootstrap count changes and update Pitfall 1.
+- Maintainer: Stefan Boeing, PhD (stefan.boeing@crick.ac.uk), The Francis Crick Institute.
+- Pin METAFlux by commit. Re-measure runtimes when the cluster, OSQP or bootstrap count changes and update Pitfall 1.
 
 ## Citations
 
