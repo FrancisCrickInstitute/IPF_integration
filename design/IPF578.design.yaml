@@ -273,6 +273,8 @@ biologic:                             # BioLOGIC viewer + website (module analys
     max_colname: 63                   # MySQL column names <= 64 characters
     report_books: [01_main_analysis, 02_dge_analysis, 04_metaflux_analysis]   # html_local/analysis_V2/<book>; every top-level .html = a tab
     featureview_html: FeatureView.html
+    github_html: GitHub_Repo.html     # tab: redirect to the GitHub repository (analysis_V2/03_biologic/GitHub_Repo.html)
+    github_url: https://github.com/FrancisCrickInstitute/IPF_integration
     slides: false                     # no presentations/ folder in this project
   experiment:                         # operational.experiments row (experiment_code = project_id)
     name: "IPF single-cell integration (GSE136831, GSE135893, GSE128033)"

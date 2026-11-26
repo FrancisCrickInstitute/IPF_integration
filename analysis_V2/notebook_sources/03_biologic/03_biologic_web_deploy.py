@@ -119,6 +119,12 @@ for p in pages:
     (WEB / flat[p.resolve()]).write_text(rewrite(p, p.read_text(errors="replace")))
 for src, rel in assets.items():
     dst = WEB / rel; dst.parent.mkdir(parents=True, exist_ok=True); shutil.copy2(src, dst)
+if W.get("github_html"):   # GitHub tab: redirect page to the analysis repository (as on other BioLOGIC projects)
+    (WEB / W["github_html"]).write_text(
+        f"<!DOCTYPE html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<title>GitHub repository</title>\n"
+        f"<meta http-equiv=\"refresh\" content=\"0; url={W['github_url']}\" />\n</head>\n<body>\n"
+        f"<p>Analysis code of this project: <a href=\"{W['github_url']}\">{W['github_url']}</a></p>\n</body>\n</html>\n")
+    print("GitHub tab written:", WEB / W["github_html"], "->", W["github_url"])
 print(f"pages written: {len(pages)}; linked files copied: {len(assets)} ({sum(s.stat().st_size for s in assets) / 1e6:.0f} MB)")
 pd.DataFrame(unresolved, columns=["page", "link", "issue"]).drop_duplicates().to_csv(CHECK / "links_unresolved.csv", index=False)
 print("links unresolved already in html_local:", len(set(unresolved)))
