@@ -180,10 +180,11 @@ One sample, 4 compartments, 3 bootstraps (`NBOOT=3`): 2.5 min, 23.7 GB RSS on NE
 79 lung samples (45 Control, 34 IPF; datasets GSE136831, GSE135893, GSE128033), 38 scANVI cell types mapped to five
 compartments (Epithelial, Endothelial, Myeloid, Lymphoid, Stromal), human_blood, 50 bootstraps, `min_cells_group` 10,
 `min_cells_sample` 100. On the 50,000-cell geosketch: 70 samples modelled (9 had < 100 cells); compartments per sample
-{2: 3, 3: 6, 4: 9, 5: 52}. Interim tests (66 of 70 samples finished; 4 five-compartment samples resubmitted after
-24 h timeouts), `flux ~ diagnosis + dataset`, BH 0.05: community exchange 7 of 1,592 reactions significant (3 higher,
-4 lower in IPF); compartment exchange 10 of 7,960; compartment pathways 1 of 705; interaction modes for 888 exchange
-reactions (Control: 500 release, 314 cooperation, 51 competition). Full-object run pending.
+{2: 3, 3: 6, 4: 9, 5: 52}. Four five-compartment samples timed out at 24 h and finished after resubmission with
+3-4 day limits (11-29 h). Final tests on all 70 samples, `flux ~ diagnosis + dataset`, BH 0.05: community exchange
+5 of 1,592 reactions significant (3 higher, 2 lower in IPF); compartment exchange 14 of 7,960 (4 higher, 10 lower);
+compartment pathways 1 of 705 (higher in IPF); interaction modes for 882 exchange reactions (Control: 499 release,
+313 cooperation, 51 competition; IPF: 485 release, 329 cooperation, 49 competition). Full-object run pending.
 
 ## Algorithm / Methodology
 
