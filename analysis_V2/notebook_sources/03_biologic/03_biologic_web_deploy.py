@@ -30,7 +30,7 @@ WEB = WEB_PROJECT / "html"; WEB_BAK = WEB_PROJECT / f"html_bak_{STAMP}"
 WEB_URL = f"{BIO['site_url']}/mdata/{PROJECT_ID}/html/"
 BOOKS = {b: HTML / "analysis_V2" / b for b in W["report_books"]}       # book key -> rendered book folder
 EXTRA = [HTML / W["featureview_html"]]                                  # single top-level pages
-PREFIX = {"01_main_analysis": "MAIN", "02_dge_analysis": "DGE"}         # used only for clashing file names
+PREFIX = {"01_main_analysis": "MAIN", "02_dge_analysis": "DGE", "04_metaflux_analysis": "MF"}         # used only for clashing file names
 CHECK = V2WORK / "biologic" / "web_check"; CHECK.mkdir(parents=True, exist_ok=True)
 for b, p in BOOKS.items(): print(b, p.exists(), len(list(p.glob("*.htm*"))), "pages")
 print([str(p.relative_to(HTML)) for p in EXTRA if p.exists()])
@@ -81,7 +81,7 @@ for b, d in BOOKS.items():
     if idx.exists(): flat.setdefault(idx.resolve(), flat[main_page[b]])
 top_html = sorted(n for n in flat.values() if n.endswith(".html"))
 print("top-level .html (= website tabs):", top_html)
-assert set(top_html) == {"Main_Analysis.html", "DGE_Analysis.html", W["featureview_html"]}, top_html
+assert set(top_html) == {flat[main_page[b]] for b in BOOKS} | {W["featureview_html"]}, top_html   # one tab per book + FeatureView
 
 assets, unresolved = {}, []
 def rewrite(page, text):

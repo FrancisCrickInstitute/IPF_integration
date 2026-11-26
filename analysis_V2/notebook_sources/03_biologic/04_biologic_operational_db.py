@@ -48,6 +48,10 @@ integration benchmark, cell types, cell cycle, cell numbers, marker genes, heat 
 (pseudobulk, glmGamPoi, adjusted for dataset), enrichment analyses, cell-cell communication (LIANA+), differential
 cell-type abundance (sccomp, propeller, scCODA, Milo) and multicellular factor analysis (MOFAcell). Every volcano and MA
 plot links to its interactive version on this website.</li>
+<li>[<a href="{mdata}/METAFlux_Analysis.html">METAFlux_Analysis</a>]: metabolic flux balance analysis (METAFlux,
+Human1, medium human_blood): one community model per sample with five compartments, nutrient uptake and release,
+pathway activity and metabolic interaction modes, IPF vs Control adjusted for dataset. Technical run on the 50,000-cell
+geosketch (compartment fractions biased); the full-data run follows.</li>
 <li>[<a href="{mdata}/FeatureView.html">FeatureView</a>]: single-cell viewer. Plots open split into Control | IPF;
 the UMAP is the scANVI integration.</li>
 </ul>

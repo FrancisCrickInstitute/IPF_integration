@@ -271,7 +271,7 @@ biologic:                             # BioLOGIC viewer + website (module analys
     dge_mode: full                    # DGE results for the gene table: full | geosketch | null (= same as the viewer object)
     viewer_mode: geosketch            # object of the viewer / cell table (analyst decision: geosketch 50k)
     max_colname: 63                   # MySQL column names <= 64 characters
-    report_books: [01_main_analysis, 02_dge_analysis]   # html_local/analysis_V2/<book>; every top-level .html = a tab
+    report_books: [01_main_analysis, 02_dge_analysis, 04_metaflux_analysis]   # html_local/analysis_V2/<book>; every top-level .html = a tab
     featureview_html: FeatureView.html
     slides: false                     # no presentations/ folder in this project
   experiment:                         # operational.experiments row (experiment_code = project_id)
