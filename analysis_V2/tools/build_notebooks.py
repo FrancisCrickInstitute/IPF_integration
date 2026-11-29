@@ -63,7 +63,13 @@ def build(book):
         renv_cells = [] if no_renv else [dict(RENV, outputs=[], execution_count=None), cell("code", RENV_LOAD)]
         tail = [dict(c, outputs=[], execution_count=None) for c in ENV_TAIL]
         if no_renv:   # record the R packages used in <book>/renv.lock (no renv library is activated), as in template 690/11
-            tail[-1] = cell("code", RENV_SNAPSHOT)
+            pkf = V2 / "notebook_sources" / book / ".renv_packages"   # optional: package list of the module (one per line); default list otherwise
+            if pkf.exists():
+                pks = [l.strip() for l in pkf.read_text().splitlines() if l.strip() and not l.lstrip().startswith("#")]
+                snap = RENV_SNAPSHOT.split("pk <- c(")[0] + "pk <- c(" + ", ".join(repr(x) for x in pks) + ")\n" + "pk <- pk[vapply" + RENV_SNAPSHOT.split("pk <- pk[vapply")[1]
+                tail[-1] = cell("code", snap.replace("prompt = FALSE)", "prompt = FALSE, force = TRUE)"))   # shared library: Bioconductor release / suggested-package checks are bypassed
+            else:
+                tail[-1] = cell("code", RENV_SNAPSHOT)
         cells = [cell("raw", fm), intro] + tip + [cell("markdown", "## Set-up")] + [dict(ENV_CHECK, outputs=[], execution_count=None),
                  dict(RPY2, outputs=[], execution_count=None), dict(RCHECK, outputs=[], execution_count=None)] + renv_cells + \
                 [dict(PATHS, outputs=[], execution_count=None), cell("code", LIB_IMPORT)] + body + \

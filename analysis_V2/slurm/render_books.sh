@@ -19,7 +19,10 @@ $SING bash -c "source $VENV/bin/activate && cd $MOD/02_dge_analysis && quarto re
 if [ -f $MOD/04_metaflux_analysis/03_metaflux_compartments.ipynb ]; then
   $SING bash -c "source $VENV/bin/activate && cd $MOD/04_metaflux_analysis && quarto render"
 fi
-for b in 01_main_analysis 02_dge_analysis 04_metaflux_analysis; do
+if [ -f $MOD/05_has1_plin2_fibroblasts/00b_literature_and_markers.ipynb ]; then
+  $SING bash -c "source $VENV/bin/activate && cd $MOD/05_has1_plin2_fibroblasts && bash render_book.sh"
+fi
+for b in 01_main_analysis 02_dge_analysis 04_metaflux_analysis 05_has1_plin2_fibroblasts; do
   [ -d $PROJECT_DIR/html_local/analysis_V2/$b ] || continue
   $SING bash -c "source $VENV/bin/activate && python $CHK $PROJECT_DIR/html_local/analysis_V2/$b --quarto $MOD/$b/_quarto.yml" || echo "CHECK_FAILED $b"
 done

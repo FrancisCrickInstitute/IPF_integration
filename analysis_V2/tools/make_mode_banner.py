@@ -37,4 +37,7 @@ if (V2 / "04_metaflux_analysis").exists():
         (V2 / "04_metaflux_analysis" / "_mode_banner.html").write_text(banner("Analysis mode: GEOSKETCH (technical run)",
             f"The METAFlux models use the geometric sketch of <b>{n_sk:,}</b> of {n_full:,} cells; compartment fractions on the sketch "
             "over-represent rare cell types, so these fluxes test the pipeline. The full-data METAFlux run follows.", "#FAE618"))
+# HAS1 / PLIN2 fibroblast book: always the full object (analyst decision 2026-11-28)
+if (V2 / "05_has1_plin2_fibroblasts").exists():
+    (V2 / "05_has1_plin2_fibroblasts" / "_mode_banner.html").write_text(banner("Analysis mode: FULL DATA", f"All chapters of this book use the full object with <b>{n_full:,}</b> cells (no geosketch pilot). The discovery set is the fibroblast lineage of GSE136831 and GSE128033; the GSE135893 cells are the reference and the held-out validation.", "#B9E66E"))
 print(title, n_sk, n_full, "| METAFlux full:", mf_full)

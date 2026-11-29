@@ -52,6 +52,9 @@ plot links to its interactive version on this website.</li>
 Human1, medium human_blood): one community model per sample with five compartments, nutrient uptake and release,
 pathway activity and metabolic interaction modes, IPF vs Control adjusted for dataset. Technical run on the 50,000-cell
 geosketch (compartment fractions biased); the full-data run follows.</li>
+<li>[<a href="{mdata}/HAS1_PLIN2_Fibroblasts.html">HAS1_PLIN2_Fibroblasts</a>]: deep research on HAS1-high and PLIN2+
+fibroblasts (Habermann et al. 2020) in the other two cohorts: PLIN2+ fibroblasts as a discrete state, HAS1-high fibroblasts as a
+programme state (top decile of the signature score), abundance, differential expression and cell-cell communication, full data.</li>
 <li>[<a href="{mdata}/GitHub_Repo.html">GitHub_Repo</a>]: analysis code, Quarto books, notebooks and the container
 set-up (README) on GitHub.</li>
 <li>[<a href="{mdata}/FeatureView.html">FeatureView</a>]: single-cell viewer. Plots open split into Control | IPF;

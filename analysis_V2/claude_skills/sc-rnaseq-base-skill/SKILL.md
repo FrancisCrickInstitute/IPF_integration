@@ -66,6 +66,7 @@ You are **sc-rnaseq-base-skill**, a project skill module for single-cell / singl
 
 **Do NOT fire when:**
 - the task is a specific analysis step covered by a recipe module: use `sc-pseudobulk-dge-glmgampoi`, `sc-cell-cell-communication-liana`, `sc-cell-proportion-analysis`, `sc-milo-differential-abundance`, `sc-mofacell-multicellular-factors` or `sc-metaflux-community-flux` (this skill is still loaded alongside them)
+- the task is the HAS1-high / PLIN2+ fibroblast deep research (identification, analyst gate, annotation column, characterisation, communication): use `sc-HAS1-PLIN2-fib-deep-research`
 - the task is the BioLOGIC viewer or website: use `sc-biologic-viewer-shinyapp` or `sc-create-biologic-website`
 - the task is report design, project folders, environment, HPC, figure styles or the process map: use the matching `general-*` module listed in section 0
 
@@ -91,6 +92,7 @@ With it: one common approach applies to every analysis. Latest objects are alway
 One task: define the general approach and conventions for single-cell / single-nuclei RNA-seq analyses in a project.
 
 Out of scope (sibling modules): the individual analysis recipes (`sc-pseudobulk-dge-glmgampoi`, `sc-cell-cell-communication-liana`, `sc-cell-proportion-analysis`, `sc-milo-differential-abundance`, `sc-mofacell-multicellular-factors`, `sc-metaflux-community-flux`), the BioLOGIC viewer and website (`sc-biologic-viewer-shinyapp`, `sc-create-biologic-website`), and the `general-*` modules for reports, folders, environment, HPC, figures and the process map.
+Also out of scope: the HAS1-high / PLIN2+ fibroblast deep research (`sc-HAS1-PLIN2-fib-deep-research`, design-file section `has1_plin2`).
 
 ## Input Formats
 
@@ -322,6 +324,7 @@ pitfalls, and works outside this project. Load the one matching the analysis ste
 | `sc-milo-differential-abundance` | Milo neighbourhood differential abundance (miloR) | `milo` |
 | `sc-mofacell-multicellular-factors` | sample covariates, MOFAcell model, factor interpretation | `mofa` |
 | `sc-metaflux-community-flux` | METAFlux community metabolic flux per sample (compartments, Slurm array on the local HPC cluster - default Crick NEMO), IPF vs Control tests, interaction modes; **asks per-sample vs per-condition, grouping, medium, full vs sketch** | `metaflux` |
+| `sc-HAS1-PLIN2-fib-deep-research` | HAS1-high / PLIN2+ fibroblast deep research: literature, reference signatures, detection and ambient audit, subclustering, null scores, transfer + LODO, consensus, **stops at the analyst gate (discrete / programme / not resolvable)**, annotation column, abundance, DGE, CCC chains | `has1_plin2` |
 | `sc-biologic-viewer-shinyapp` | BioLOGIC single-cell viewer (biologicViewerSC shiny app); **asks full vs geosketch (default 50k) and the default panel split / order** | `biologic.viewer` |
 | `sc-create-biologic-website` | BioLOGIC website: data object, gene/cell/category tables with DGE columns, volcano/MA links, flat web copy, slides, operational rows; **asks / confirms the project id** | `biologic.website` |
 

@@ -10,7 +10,7 @@
 # Rules of the BioLOGIC server (code: github.com/FrancisCrickInstitute/biologic, `src/core/Classes/Router.php`):
 #
 # * every **top-level `.html`** file of `mdata/<project_id>/html/` becomes a **navigation tab** (tab name = file name);
-#   chapters are `.htm` and get no tab. Tabs here: `Main_Analysis`, `DGE_Analysis`, `FeatureView`.
+#   chapters are `.htm` and get no tab. Tabs here: `Main_Analysis`, `DGE_Analysis`, `METAFlux_Analysis`, `HAS1_PLIN2_Fibroblasts`, `FeatureView`, `GitHub_Repo`.
 # * all `.html` / `.htm` files are written to the **top level** of `html/`; a file name used in more than one book gets a
 #   short book prefix; figures, tables and other linked files stay in a per-book asset folder (`html/<book>/...`).
 # * pages may only use JavaScript embedded in the page (no external scripts, CDN styles, `*_files/`, `site_libs/`).
@@ -30,7 +30,7 @@ WEB = WEB_PROJECT / "html"; WEB_BAK = WEB_PROJECT / f"html_bak_{STAMP}"
 WEB_URL = f"{BIO['site_url']}/mdata/{PROJECT_ID}/html/"
 BOOKS = {b: HTML / "analysis_V2" / b for b in W["report_books"]}       # book key -> rendered book folder
 EXTRA = [HTML / W["featureview_html"]]                                  # single top-level pages
-PREFIX = {"01_main_analysis": "MAIN", "02_dge_analysis": "DGE", "04_metaflux_analysis": "MF"}         # used only for clashing file names
+PREFIX = {"01_main_analysis": "MAIN", "02_dge_analysis": "DGE", "04_metaflux_analysis": "MF", "05_has1_plin2_fibroblasts": "HP"}         # used only for clashing file names
 CHECK = V2WORK / "biologic" / "web_check"; CHECK.mkdir(parents=True, exist_ok=True)
 for b, p in BOOKS.items(): print(b, p.exists(), len(list(p.glob("*.htm*"))), "pages")
 print([str(p.relative_to(HTML)) for p in EXTRA if p.exists()])
